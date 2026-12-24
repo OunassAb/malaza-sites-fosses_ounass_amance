@@ -19,7 +19,7 @@ Projet de Master 1 Géomatique et Modélisation Spatiale (Aix-Marseille Universi
 - Sentinel-2 L2A (T38KQE) : 30 juin 2025 et 27 mars 2026
 - Sentinel-1 GRD (VV, VH) : 3 décembre 2026, non calibré
 - Copernicus GLO-30 (modèle numérique de surface, 30 m)
-- Pléiades 1A : usage restreint, **non publié dans ce dépôt**
+- Pléiades 1A : photo-interprétation des fossés
 
 Les données lourdes ne sont pas versionnées.
 
