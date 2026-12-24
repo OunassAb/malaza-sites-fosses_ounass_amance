@@ -6,7 +6,7 @@ Projet de Master 1 Géomatique et Modélisation Spatiale (Aix-Marseille Universi
 
 **Hypothèse :** qui contrôle l'eau contrôle l'agriculture, donc la population qui peut vivre là.
 
-**Page du projet :** `docs/index.html` (GitHub Pages).
+**Page du projet :** `docs/index.html` (GitHub Pages). Elle contient une exploration de 8 couches, un laboratoire NDVI interactif, un curseur saison sèche / fin des pluies, un registre de décisions et un simulateur de capacité d'accueil (valeurs d'exemple).
 
 ## Les trois parties
 | Partie | Question | État |
