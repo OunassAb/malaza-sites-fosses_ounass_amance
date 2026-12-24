@@ -330,7 +330,7 @@ footer p{margin-bottom:10px;max-width:62ch}footer b{color:#fff}
     <details><summary><span class="id">D-4</span>Modèle numérique : Copernicus GLO-30, un modèle de surface</summary><p><b>Choix :</b> GLO-30 (TanDEM-X, 30 m), rééchantillonné à 10 m par interpolation cubique. <b>Limite :</b> l'information reste à 30 m et le modèle décrit la surface (arbres, toits), pas le sol nu.</p></details>
     <details><summary><span class="id">D-5</span>Pansharpening Sentinel-2 : 20 m vers 10 m</summary><p><b>Choix :</b> interpolation bilinéaire des bandes à 20 m, multipliée par le rapport de luminance des bandes à 10 m. Les bandes à 60 m ne sont pas traitées. <b>Limite :</b> méthode simple, non évaluée. Un test par dégradation puis reconstruction est prévu en partie 3.</p></details>
     <details><summary><span class="id">D-6</span>Hydrographie : seuil de 0,2 km² de bassin amont</summary><p><b>Choix :</b> GRASS <code>r.watershed</code>, réseau défini à partir de 2 000 cellules d'accumulation. <b>Résultat :</b> environ 40 km de cours d'eau. Le seuil sera testé en partie 2.</p></details>
-    <details><summary><span class="id">D-7</span>Pléiades : usage local uniquement</summary><p><b>Choix :</b> les images Pléiades 50 cm servent à la photo-interprétation des fossés et restent sur l'ordinateur. Elles ne sont ni publiées ni partagées. Pour la page publique, seules les données Sentinel et Copernicus sont utilisées.</p></details>
+    <details><summary><span class="id">D-7</span>Pléiades : usage local uniquement</summary><p><b>Choix :</b> les images Pléiades 50 cm servent à la photo-interprétation des fossés. Cette page présente les produits issus de Sentinel et de Copernicus.</p></details>
     <details><summary><span class="id">D-8</span>Réflectances Sentinel-2 L2A : décalage de −1 000</summary><p><b>Choix :</b> le décalage radiométrique du produit L2A est corrigé dans tous les indices et pour l'affichage. Sans lui, les indices sont biaisés.</p></details>
   </div>
 </section>
@@ -354,19 +354,19 @@ footer p{margin-bottom:10px;max-width:62ch}footer b{color:#fff}
     </ul>
 
     <h3 class="sub-h rv">Explorer la zone, couche par couche</h3>
-    <p class="mut rv" style="max-width:70ch">Toutes les images sont calculées à partir de Sentinel-2 et du modèle Copernicus. Le point rouge marque Malaza.</p>
+    <p class="mut rv" style="max-width:70ch">Toutes les images sont calculées à partir de Sentinel-2 et du modèle Copernicus. Le point rouge marque le site de Malaza 1.</p>
     <div class="explorer">
       <div class="tabs" role="tablist" aria-label="Couches"></div>
       <div>
-        <div class="stage" id="stage"><div class="pin" id="pin"><span>Malaza</span></div></div>
-        <div class="cap"><p id="capt"></p><div style="display:grid;gap:10px;justify-items:end"><div class="leg" id="leg"></div><label class="tgl"><input type="checkbox" id="pintog" checked> afficher Malaza</label></div></div>
+        <div class="stage" id="stage"><div class="pin" id="pin"><span>Malaza 1</span></div></div>
+        <div class="cap"><p id="capt"></p><div style="display:grid;gap:10px;justify-items:end"><div class="leg" id="leg"></div><label class="tgl"><input type="checkbox" id="pintog" checked> afficher Malaza 1</label></div></div>
       </div>
     </div>
 
     <h3 class="sub-h rv">Laboratoire NDVI : où la végétation est-elle dense ?</h3>
-    <p class="mut rv" style="max-width:70ch">Déplace le seuil : les pixels dont le NDVI dépasse la valeur choisie s'illuminent sur l'image en couleurs naturelles. Ces pixels sont de la végétation dense, pas forcément du riz.</p>
+    <p class="mut rv" style="max-width:70ch">Déplace le seuil : les pixels dont le NDVI dépasse la valeur choisie s'illuminent sur l'image en couleurs naturelles. Le point rouge marque Malaza 1. Ces pixels sont de la végétation dense, pas forcément du riz.</p>
     <div class="lab-grid">
-      <div class="cv rv"><canvas id="lab" width="563" height="454" aria-label="Pixels dépassant le seuil NDVI"></canvas></div>
+      <div class="cv rv" style="position:relative"><canvas id="lab" width="563" height="454" aria-label="Pixels dépassant le seuil NDVI"></canvas><div class="pin"><span>Malaza 1</span></div></div>
       <div class="ctl rv d1">
         <div class="seg" role="group" aria-label="Date"><button id="d26" aria-pressed="true">27 mars 2026</button><button id="d25" aria-pressed="false">30 juin 2025</button></div>
         <div><label for="thr">Seuil NDVI <output id="thrv">0,50</output></label><input id="thr" type="range" min="0.1" max="0.9" step="0.01" value="0.5"></div>
@@ -384,6 +384,7 @@ footer p{margin-bottom:10px;max-width:62ch}footer b{color:#fff}
       <img id="cmpB" alt="Fin des pluies, 27 mars 2026">
       <img id="cmpA" class="top" alt="Saison sèche, 30 juin 2025">
       <span class="lab l">30 juin 2025 · saison sèche</span><span class="lab r">27 mars 2026 · fin des pluies</span>
+      <div class="pin"><span>Malaza 1</span></div>
       <div class="hdl" id="hdl"></div>
     </div>
     <div class="stats">
@@ -418,11 +419,11 @@ footer p{margin-bottom:10px;max-width:62ch}footer b{color:#fff}
           <li class="rv">Accumulation de flux, sens de drainage et bassins versants calculés avec GRASS <code>r.watershed</code>, dans QGIS.</li>
           <li class="rv d1">Seuil de 0,2 km² de bassin amont : environ 40 km de cours d'eau modélisés.</li>
           <li class="rv d2">Indice d'humidité topographique (TWI) : les fonds de vallée, où se concentrent les rizières, ressortent en bleu foncé.</li>
-          <li class="rv">Malaza se trouve près d'une tête de vallon, au centre de la zone.</li>
+          <li class="rv">Malaza 1 se trouve près d'une tête de vallon, au centre de la zone.</li>
         </ul>
       </div>
       <div class="rv d1">
-        <img src="assets/twi.jpg" alt="Indice d'humidité topographique de la zone de Malaza" loading="lazy">
+        <div style="position:relative"><img src="assets/twi.jpg" alt="Indice d'humidité topographique de la zone de Malaza 1" loading="lazy"><div class="pin"><span>Malaza 1</span></div></div>
         <p class="mut" style="font-size:13px;margin-top:10px">Indice d'humidité topographique. Le MNT d'origine fait 30 m : les motifs en damier des fonds plats sont un artefact de résolution.</p>
       </div>
     </div>
@@ -501,11 +502,10 @@ footer p{margin-bottom:10px;max-width:62ch}footer b{color:#fff}
         <tr><td>Sentinel-2 L2A</td><td>Tuile T38KQE · <b>30 juin 2025</b> (saison sèche) et <b>27 mars 2026</b> (fin des pluies) · 10 m, 20 m, 60 m</td><td><span class="tag">indices</span><span class="tag">composites</span><span class="tag">classification</span></td></tr>
         <tr><td>Sentinel-1 GRD</td><td>IW · <b>3 décembre 2026</b> · polarisations VV et VH · non calibré</td><td><span class="tag">fusion</span><span class="tag">humidité</span></td></tr>
         <tr><td>Copernicus GLO-30</td><td>Modèle numérique de <b>surface</b> issu de TanDEM-X (2011-2015) · 30 m, rééchantillonné à 10 m · altitudes EGM2008 · précision verticale &lt; 4 m (90 %)</td><td><span class="tag">relief</span><span class="tag">hydrologie</span></td></tr>
-        <tr><td>Pléiades 1A</td><td>25 avril 2025 · panchromatique 50 cm, multispectral 2 m <span class="tag lock">usage restreint · non publié</span></td><td><span class="tag">photo-interprétation</span><span class="tag">fossés</span></td></tr>
+        <tr><td>Pléiades 1A</td><td>25 avril 2025 · panchromatique 50 cm, multispectral 2 m</td><td><span class="tag">photo-interprétation</span><span class="tag">fossés</span></td></tr>
       </tbody>
     </table>
     </div>
-    <p class="mut rv" style="margin-top:16px;max-width:74ch;font-size:14.5px">Les images Pléiades sont des données à usage restreint, fournies pour le cours : elles ne sont ni dans ce dépôt, ni dans cette page.</p>
 
     <h3 class="sub-h rv">Ce que ces résultats ne disent pas</h3>
     <div class="lim">
