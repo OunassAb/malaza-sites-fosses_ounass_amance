@@ -1,0 +1,265 @@
+{
+ "n_sites": 18,
+ "parameters": {
+  "malaza_lon": 47.35237,
+  "malaza_lat": -18.7682,
+  "paddy_yield_t_ha": 2.5,
+  "milling_rate": 0.65,
+  "rice_kg_per_person_year": 150.0,
+  "rice_slope_max_deg": 5.0,
+  "rice_dndvi_min": 0.1,
+  "rice_twi_percentile": 50,
+  "tpi_crest_m": 4.0,
+  "tpi_valley_m": -4.0,
+  "site_diameter_m": 100.0,
+  "n_random": 2000,
+  "seed": 42
+ },
+ "thresholds": {
+  "rice_dndvi": 0.27469494938850403,
+  "rice_twi": 6.176692008972168,
+  "p20_ndvi_phr": 0.3952,
+  "p67_dndvi": 0.11856,
+  "p67_twi": 6.3119000000000005,
+  "p50_ndwi_phr": -0.465
+ },
+ "rice": {
+  "fraction": 0.18679431303354435,
+  "area_ha": 477.45
+ },
+ "nearest_neighbour": {
+  "R": 0.9220414865480543,
+  "z": -0.6327478594248569,
+  "mean_m": 549.3717685611832,
+  "expected_m": 595.8210954454179
+ },
+ "typology": {
+  "abandoned / fallow": 8,
+  "cultivated (rice / crops)": 5,
+  "irrigation / water": 1,
+  "occupied (built-up / bare soil)": 4
+ },
+ "position": {
+  "slope": 3,
+  "summit / crest": 15
+ },
+ "aspect_class": {
+  "N": 5,
+  "NE": 2,
+  "NW": 2,
+  "S": 4,
+  "SW": 1,
+  "W": 4
+ },
+ "stats": {
+  "elevation_m": {
+   "min": 1260.3,
+   "p25": 1273.375,
+   "median": 1286.6,
+   "p75": 1297.825,
+   "max": 1395.4,
+   "mean": 1294.411111111111
+  },
+  "slope_deg": {
+   "min": 1.24,
+   "p25": 2.8,
+   "median": 4.01,
+   "p75": 5.6899999999999995,
+   "max": 10.04,
+   "mean": 4.561111111111111
+  },
+  "tpi_300m": {
+   "min": 2.7,
+   "p25": 7.6,
+   "median": 10.850000000000001,
+   "p75": 15.0,
+   "max": 43.8,
+   "mean": 13.261111111111111
+  },
+  "dist_stream_m": {
+   "min": 38.0,
+   "p25": 188.75,
+   "median": 231.0,
+   "p75": 386.25,
+   "max": 535.0,
+   "mean": 280.8888888888889
+  },
+  "dist_water_m": {
+   "min": 422.0,
+   "p25": 756.5,
+   "median": 986.0,
+   "p75": 1477.25,
+   "max": 1824.0,
+   "mean": 1080.7777777777778
+  },
+  "dist_rice_m": {
+   "min": 32.0,
+   "p25": 81.0,
+   "median": 139.0,
+   "p75": 213.0,
+   "max": 436.0,
+   "mean": 173.0
+  },
+  "rice_1km_ha": {
+   "min": 14.8,
+   "p25": 39.349999999999994,
+   "median": 59.55,
+   "p75": 89.85000000000001,
+   "max": 106.8,
+   "mean": 60.51111111111111
+  },
+  "pop_indicative_1km": {
+   "min": 160.0,
+   "p25": 426.25,
+   "median": 645.0,
+   "p75": 973.25,
+   "max": 1157.0,
+   "mean": 655.5
+  },
+  "contrast_dry_s2": {
+   "min": 0.034,
+   "p25": 0.18825,
+   "median": 0.31,
+   "p75": 0.45075,
+   "max": 0.757,
+   "mean": 0.3373333333333333
+  },
+  "contrast_wet_s2": {
+   "min": 0.028,
+   "p25": 0.16875,
+   "median": 0.23299999999999998,
+   "p75": 0.45825000000000005,
+   "max": 0.772,
+   "mean": 0.3017222222222223
+  },
+  "dist_nearest_site_m": {
+   "min": 185.0,
+   "p25": 442.0,
+   "median": 494.0,
+   "p75": 569.0,
+   "max": 1055.0,
+   "mean": 549.2777777777778
+  }
+ },
+ "share_elev_1300_1350": 0.1111111111111111,
+ "share_stream_250_1200": 0.4444444444444444,
+ "share_stream_lt_200": 0.2777777777777778,
+ "random_control": {
+  "elevation_m": {
+   "median_sites": 1286.974609375,
+   "median_random": 1268.698486328125,
+   "p_mannwhitney": 0.004462843760848045,
+   "n_sites": 18,
+   "n_random": 2000
+  },
+  "slope_deg": {
+   "median_sites": 3.2121896743774414,
+   "median_random": 5.07573127746582,
+   "p_mannwhitney": 0.033445559442043304,
+   "n_sites": 18,
+   "n_random": 2000
+  },
+  "twi": {
+   "median_sites": 5.525803565979004,
+   "median_random": 6.164658069610596,
+   "p_mannwhitney": 0.06280745565891266,
+   "n_sites": 18,
+   "n_random": 2000
+  },
+  "tpi_300m": {
+   "median_sites": 11.6973876953125,
+   "median_random": -0.481689453125,
+   "p_mannwhitney": 8.275200258367477e-08,
+   "n_sites": 18,
+   "n_random": 2000
+  },
+  "dist_stream_m": {
+   "median_sites": 277.81396484375,
+   "median_random": 191.968994140625,
+   "p_mannwhitney": 0.0013856197474524379,
+   "n_sites": 18,
+   "n_random": 2000
+  },
+  "dist_water_m": {
+   "median_sites": 985.8063354492188,
+   "median_random": 719.1163330078125,
+   "p_mannwhitney": 0.020302336663007736,
+   "n_sites": 18,
+   "n_random": 2000
+  },
+  "dist_rice_m": {
+   "median_sites": 138.9224853515625,
+   "median_random": 63.968997955322266,
+   "p_mannwhitney": 0.0010426463559269905,
+   "n_sites": 18,
+   "n_random": 2000
+  }
+ },
+ "aspect": {
+  "n_sites": 18,
+  "mean_deg": 307.1630827090962,
+  "R": 0.3465278008078785,
+  "p_rayleigh": 0.11458062293223988,
+  "sites": {
+   "N": 5,
+   "NE": 2,
+   "E": 0,
+   "SE": 0,
+   "S": 4,
+   "SW": 1,
+   "W": 4,
+   "NW": 2
+  },
+  "random_pct": {
+   "N": 15.670232850849592,
+   "NE": 13.719320327249843,
+   "E": 9.251101321585903,
+   "SE": 9.880427942101951,
+   "S": 10.950283196979232,
+   "SW": 13.02706104468219,
+   "W": 13.152926368785401,
+   "NW": 14.348646947765891
+  },
+  "p_chi2": 0.22957017269262162
+ },
+ "malaza1": {
+  "site_id": 7,
+  "centre_fid": 49,
+  "x_utm": 747976.8,
+  "y_utm": 7923192.7,
+  "diameter_m": 100.0,
+  "dist_malaza1_m": 13.0,
+  "is_malaza1": 1,
+  "ndvi_dry_s2": 0.431,
+  "ndvi_wet_s2": 0.579,
+  "dndvi_wet_minus_dry": 0.148,
+  "mndwi_wet_s2": -0.579,
+  "contrast_dry_s2": 0.383,
+  "contrast_wet_s2": 0.206,
+  "elevation_m": 1353.3,
+  "slope_deg": 6.35,
+  "twi": 4.54,
+  "tpi_300m": 30.7,
+  "aspect_deg": 274.0,
+  "aspect_class": "W",
+  "position": "summit / crest",
+  "dist_stream_m": 535.0,
+  "stream_order": 58,
+  "dist_water_m": 1137.0,
+  "dist_rice_m": 368.0,
+  "rice_500m_ha": 2.1,
+  "rice_1km_ha": 48.7,
+  "rice_2km_ha": 205.7,
+  "pop_indicative_1km": 528.0,
+  "typology": "cultivated (rice / crops)",
+  "dist_nearest_site_m": 558.0
+ },
+ "study_area": {
+  "elev_min": 1246.4808349609375,
+  "elev_max": 1418.822021484375,
+  "elev_mean": 1276.799560546875,
+  "width_km": 5.63,
+  "height_km": 4.54,
+  "area_km2": 25.560200000000002
+ }
+}
