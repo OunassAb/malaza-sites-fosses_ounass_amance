@@ -1,0 +1,1 @@
+{"type": "FeatureCollection", "features": [{"type": "Feature", "properties": {"name": "Study area", "area_km2": 25.560200000000002}, "geometry": {"type": "Polygon", "coordinates": [[[47.325388, -18.745704], [47.378754, -18.745033], [47.379329, -18.786029], [47.32595, -18.786702], [47.325388, -18.745704]]]}}]}
