@@ -1,644 +1,299 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Malaza — Détection des sites à fossés (Madagascar)</title>
-<meta name="description" content="Détection des sites à fossés de Malaza (Hautes Terres, Madagascar) : télédétection Sentinel-2, hydrologie, analyse spatiale et fusion de données. Projet de Master 1 GMS, Aix-Marseille Université.">
-<meta property="og:title" content="Malaza — Détection des sites à fossés">
-<meta property="og:description" content="Télédétection, hydrologie et analyse spatiale d'un système territorial des Hautes Terres de Madagascar.">
-<meta property="og:image" content="assets/hero_relief_reseau.jpg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<title>Ditch sites of Antananarivo, Madagascar – remote sensing &amp; GIS</title>
+<meta name="description" content="Remote sensing and GIS analysis of 18 ancient ditch sites in the Antananarivo region, Central Highlands of Madagascar (reference site Malaza 1). Interactive map, methodology and results.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
-:root{
-  --bg:#f6f2e7; --bg2:#ece9da; --card:#fffdf7; --line:#ddd8c4; --line2:#c9c3aa;
-  --txt:#25302a; --mut:#66736b; --g1:#3b5d46; --g2:#4a7c59; --g3:#6a9a68; --lime:#d3e3a6;
-  --terra:#b4532b; --water:#2467a8; --rice:#5c8f33; --gold:#b98a1e;
-  --sans:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; --mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
-  --r:14px;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;scroll-padding-top:76px;overflow-x:hidden}
-body{background:var(--bg);color:var(--txt);font-family:var(--sans);font-size:16.5px;line-height:1.65;-webkit-font-smoothing:antialiased}
-img,canvas{display:block;max-width:100%}
-a{color:var(--g2);text-decoration:none}a:hover{text-decoration:underline}
-code{font:13.5px var(--mono);background:var(--bg2);padding:2px 6px;border-radius:5px}
-.wrap{width:min(1120px,92vw);margin-inline:auto}
-section{padding:84px 0;position:relative}
-#introduction{padding-top:64px}
-section.alt{background:var(--bg2);border-block:1px solid var(--line)}
-.eyebrow{font:600 12px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--g2);margin-bottom:14px}
-h2{font:800 clamp(28px,3.6vw,40px)/1.12 var(--sans);letter-spacing:-.02em;margin-bottom:12px}
-h3{font:700 19px/1.3 var(--sans);margin-bottom:6px}
-.lead{font-size:18px;color:#46544b;max-width:64ch}
-.mut{color:var(--mut)}
-.sub-h{font:700 22px/1.25 var(--sans);margin:46px 0 14px;display:flex;align-items:center;gap:12px}
-.sub-h::after{content:"";flex:1;height:1px;background:var(--line2)}
-/* BANNER */
-.banner{background:linear-gradient(120deg,#35553f 0%,#4a7c59 55%,#6a9a68 100%);color:#fff;padding:54px 0 58px;position:relative;overflow:hidden;border-bottom:4px solid #2f4a38}
-.banner .wrap{display:grid;grid-template-columns:1.25fr .75fr;gap:48px;align-items:center}
-.badge{display:inline-block;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.12);padding:6px 16px;border-radius:99px;font:700 12.5px var(--sans);letter-spacing:.1em;text-transform:uppercase;margin-bottom:18px}
-.st-chip{display:inline-flex;align-items:center;gap:8px;margin-left:10px;font:500 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#eaf3d6}
-.dot{width:8px;height:8px;border-radius:50%;background:#c6ef7a;animation:pulse 2s infinite}
-@keyframes pulse{70%{box-shadow:0 0 0 9px rgba(198,239,122,0)}100%{box-shadow:0 0 0 0 rgba(198,239,122,0)}}
-h1{font:800 clamp(34px,5vw,56px)/1.06 var(--sans);letter-spacing:-.025em}
-h1 em{font-style:normal;color:var(--lime)}
-.banner p.sub{margin-top:14px;font-size:19px;color:#e6f0e2;max-width:52ch}
-.meta{margin-top:26px;display:grid;gap:7px;font-size:15px;color:#e1ecdd}
-.meta b{color:#fff}
-.hero-img{border-radius:18px;overflow:hidden;border:1px solid rgba(255,255,255,.35);box-shadow:0 24px 50px -18px rgba(0,0,0,.55);transform:rotate(1.2deg)}
-.hero-img img{width:100%;aspect-ratio:563/454;object-fit:cover}
-.hero-img figcaption{background:rgba(20,36,26,.85);font:500 11.5px var(--mono);padding:9px 14px;letter-spacing:.04em;color:#cfe0cf}
-@media(max-width:900px){.banner .wrap{grid-template-columns:1fr}.hero-img{transform:none;max-width:560px}}
-/* NAV */
-nav{position:sticky;top:0;z-index:60;background:rgba(246,242,231,.93);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-nav .wrap{display:flex;align-items:center;justify-content:space-between;height:60px;gap:20px}
-.logo{font:800 19px var(--sans);color:var(--txt);letter-spacing:-.01em}.logo span{color:var(--g2)}
-nav ul{display:flex;gap:20px;list-style:none;overflow-x:auto;scrollbar-width:none}
-nav ul::-webkit-scrollbar{display:none}
-nav li a{color:#55635a;font-size:14px;font-weight:500;white-space:nowrap;padding:6px 0;border-bottom:2px solid transparent}
-nav li a:hover{color:var(--txt);text-decoration:none}
-nav li a.on{color:var(--g2);border-bottom-color:var(--g2)}
-/* FIGURES */
-.figs{display:grid;grid-template-columns:repeat(6,1fr);background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 12px 30px -20px rgba(40,60,45,.5);margin-top:30px;position:relative;z-index:3;overflow:hidden}
-.fig{padding:24px 20px;border-right:1px solid var(--line)}.fig:last-child{border:0}
-.fig b{display:block;font:600 clamp(26px,2.6vw,34px)/1 var(--mono);color:var(--g1);letter-spacing:-.04em}
-.fig b small{font-size:.5em;color:var(--terra);margin-left:3px}
-.fig span{display:block;margin-top:9px;font-size:12.5px;color:var(--mut);line-height:1.4}
-@media(max-width:980px){.figs{grid-template-columns:repeat(3,1fr)}.fig{border-bottom:1px solid var(--line)}}
-@media(max-width:560px){.figs{grid-template-columns:repeat(2,1fr)}}
-/* CARDS */
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:26px 28px}
-.callout{background:linear-gradient(180deg,#eef0dd,#e8ecd3);border:1px solid #cdd5ab;border-left:5px solid var(--g2);border-radius:var(--r);padding:26px 30px;margin-top:34px}
-.callout .tagline{display:inline-block;background:var(--g2);color:#fff;font:700 11.5px var(--sans);letter-spacing:.08em;text-transform:uppercase;padding:5px 13px;border-radius:99px;margin-bottom:12px}
-.callout p+p{margin-top:10px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:22px}
-@media(max-width:860px){.grid2,.grid3{grid-template-columns:1fr}}
-.flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:14px;align-items:stretch;margin-top:30px}
-.node{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:var(--r);padding:22px 24px}
-.node .ic{font-size:26px;margin-bottom:8px}
-.node p{color:var(--mut);font-size:14.5px}
-.arr{align-self:center;color:var(--line2);font:700 26px var(--mono)}
-@media(max-width:860px){.flow{grid-template-columns:1fr}.arr{transform:rotate(90deg);justify-self:center}}
-/* PIPELINE */
-.pipe{display:grid;grid-template-columns:repeat(8,1fr);margin-top:30px;position:relative}
-.pipe::before{content:"";position:absolute;left:6%;right:6%;top:19px;height:3px;background:var(--line2);border-radius:2px}
-.pipe .fill{position:absolute;left:6%;top:19px;height:3px;background:linear-gradient(90deg,var(--g2),var(--rice));width:0;border-radius:2px;transition:width 1.6s cubic-bezier(.2,.8,.2,1)}
-.st{position:relative;text-align:center;padding:0 5px}
-.st i{display:grid;place-items:center;width:40px;height:40px;margin:0 auto 12px;border-radius:50%;background:var(--card);border:2.5px solid var(--line2);font:600 13px var(--mono);position:relative;z-index:1;color:var(--mut)}
-.st.d i{border-color:var(--g2);background:var(--g2);color:#fff}
-.st.w i{border-color:var(--gold);color:var(--gold)}
-.st b{display:block;font-size:13.5px;font-weight:700}
-.st span{font-size:12px;color:var(--mut);display:block;margin-top:2px;line-height:1.35}
-@media(max-width:900px){.pipe{grid-template-columns:1fr;gap:6px}.pipe::before,.pipe .fill{display:none}.st{display:flex;gap:16px;text-align:left;align-items:flex-start;padding:6px 0}.st i{margin:0;flex:none}}
-/* ACCORDION */
-details{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-top:10px;overflow:hidden}
-summary{cursor:pointer;list-style:none;padding:15px 20px;font-weight:600;display:flex;gap:14px;align-items:center}
-summary::-webkit-details-marker{display:none}
-summary .id{font:600 11.5px var(--mono);background:var(--g2);color:#fff;border-radius:6px;padding:3px 8px}
-summary::after{content:"+";margin-left:auto;font:500 22px var(--mono);color:var(--g2);transition:transform .2s}
-details[open] summary::after{transform:rotate(45deg)}
-details[open] summary{border-bottom:1px solid var(--line)}
-details p{padding:14px 20px 18px;color:#4a574f;font-size:15px}
-details p b{color:var(--txt)}
-/* PART HEADER */
-.part-h{display:flex;align-items:center;gap:20px;margin-bottom:8px;flex-wrap:wrap}
-.part-n{font:800 58px/1 var(--sans);color:transparent;-webkit-text-stroke:2px var(--c);letter-spacing:-.04em}
-.prog{display:flex;align-items:center;gap:12px;margin:16px 0 8px;font:600 12px var(--mono);color:var(--mut);letter-spacing:.06em}
-.bar{height:9px;border-radius:5px;background:#e3dfcc;overflow:hidden;flex:1}
-.bar i{display:block;height:100%;width:0;border-radius:5px;transition:width 1.4s cubic-bezier(.2,.8,.2,1);background:var(--c,var(--g2))}
-.chk{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:9px 28px;margin-top:14px}
-.chk li{display:flex;gap:11px;font-size:14.5px;color:#46544b;align-items:flex-start}
-.chk li::before{content:"";flex:none;width:18px;height:18px;margin-top:3px;border-radius:50%;border:2px solid var(--line2)}
-.chk li.d{color:var(--txt)}
-.chk li.d::before{background:var(--g2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l3 3 5-6' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat;border-color:var(--g2)}
-@media(max-width:760px){.chk{grid-template-columns:1fr}}
-/* EXPLORER */
-.explorer{display:grid;grid-template-columns:290px 1fr;gap:24px;margin-top:22px;align-items:start}
-.tabs{display:flex;flex-direction:column;gap:7px}
-.tab{all:unset;cursor:pointer;padding:12px 15px;border:1px solid var(--line);border-radius:11px;background:var(--card);transition:.2s;display:block}
-.tab:hover{border-color:var(--g3)}
-.tab[aria-selected=true]{border-color:var(--g2);background:#eaf0d6;box-shadow:inset 4px 0 0 var(--g2)}
-.tab:focus-visible,.seg button:focus-visible,#cmp:focus-visible{outline:2px solid var(--water);outline-offset:2px}
-.tab strong{display:block;font-size:14.5px;font-weight:600}
-.tab small{color:var(--mut);font-size:12.5px}
-.stage{position:relative;border-radius:var(--r);overflow:hidden;border:1px solid var(--line2);background:#222;aspect-ratio:563/454}
-.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .45s}
-.stage img.on{opacity:1}
-.pin{position:absolute;left:49.9%;top:55.7%;width:0;height:0;pointer-events:none;transition:opacity .3s}
-.pin::before,.pin::after{content:"";position:absolute;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%}
-.pin::before{background:#ff3b30;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.4)}
-.pin::after{border:2px solid #ff3b30;animation:ring 2s infinite}
-@keyframes ring{to{transform:scale(3.2);opacity:0}}
-.pin span{position:absolute;left:16px;top:-12px;font:600 12px var(--mono);background:rgba(255,253,247,.92);color:#222;padding:3px 9px;border-radius:6px;white-space:nowrap}
-.cap{margin-top:14px;display:flex;gap:18px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
-.cap p{max-width:56ch;color:#46544b;font-size:14.5px}
-.leg{display:flex;align-items:center;gap:10px;font:12px var(--mono);color:var(--mut)}
-.leg i{display:block;width:140px;height:10px;border-radius:5px;border:1px solid var(--line2)}
-.tgl{font:500 13px var(--mono);color:var(--mut);display:flex;gap:8px;align-items:center;cursor:pointer;user-select:none}
-.tgl input{accent-color:var(--g2)}
-@media(max-width:980px){.explorer{grid-template-columns:1fr}.tabs{flex-direction:row;overflow-x:auto;padding-bottom:6px}.tab{min-width:170px}}
-/* LAB */
-.lab-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:26px;margin-top:22px;align-items:start}
-@media(max-width:900px){.lab-grid{grid-template-columns:1fr}}
-.cv{border-radius:var(--r);overflow:hidden;border:1px solid var(--line2);background:#222}
-.cv canvas{width:100%;height:auto}
-.ctl{display:grid;gap:18px}
-.ctl label{display:block;font-weight:600;font-size:14.5px;margin-bottom:6px}
-.ctl label output{float:right;font:600 14px var(--mono);color:var(--g1)}
-input[type=range]{width:100%;accent-color:var(--g2);height:26px}
-.seg{display:inline-flex;border:1px solid var(--line2);border-radius:99px;padding:3px;background:var(--card)}
-.seg button{all:unset;cursor:pointer;padding:8px 16px;border-radius:99px;font-size:13.5px;font-weight:600;color:var(--mut)}
-.seg button[aria-pressed=true]{background:var(--g2);color:#fff}
-.big{font:700 clamp(30px,3.4vw,44px)/1 var(--mono);letter-spacing:-.04em;color:var(--g1)}
-.big small{font-size:.42em;color:var(--mut);margin-left:6px;letter-spacing:0}
-.res{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px 24px}
-.res p{font-size:13.5px;color:var(--mut);margin-top:8px}
-.hist{display:flex;align-items:flex-end;gap:2px;height:64px;margin-top:14px}
-.hist i{flex:1;background:var(--g3);min-height:1px;border-radius:2px 2px 0 0;opacity:.55}
-.hist i.on{opacity:1;background:var(--g1)}
-/* COMPARE */
-.cmp-head{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:20px;margin-bottom:18px}
-.cmp{position:relative;border-radius:var(--r);overflow:hidden;border:1px solid var(--line2);aspect-ratio:563/454;touch-action:none;cursor:ew-resize;user-select:none;background:#222;max-width:860px;margin-inline:auto}
-.cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
-.cmp .top{clip-path:inset(0 50% 0 0)}
-.hdl{position:absolute;top:0;bottom:0;left:50%;width:2px;background:#fff;box-shadow:0 0 14px rgba(0,0,0,.6)}
-.hdl::after{content:"↔";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;background:#fff;color:#111;display:grid;place-items:center;font-size:19px;box-shadow:0 8px 22px rgba(0,0,0,.45)}
-.lab{position:absolute;top:14px;font:600 11.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;background:rgba(255,253,247,.92);color:#222;padding:6px 11px;border-radius:8px}
-.lab.l{left:14px}.lab.r{right:14px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:18px}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px}
-.stat b{font:700 32px/1 var(--mono);letter-spacing:-.04em;color:var(--g1)}
-.stat p{color:var(--mut);font-size:13.5px;margin-top:8px}
-@media(max-width:760px){.stats{grid-template-columns:1fr}}
-/* HYDRO / SPLIT */
-.split{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:center}
-.split img{border-radius:var(--r);border:1px solid var(--line2);width:100%}
-.ul{list-style:none;margin-top:20px;display:grid;gap:12px}
-.ul li{padding-left:26px;position:relative;color:#46544b;font-size:15.5px}
-.ul li::before{content:"";position:absolute;left:0;top:.7em;width:14px;height:3px;border-radius:2px;background:var(--water)}
-@media(max-width:900px){.split{grid-template-columns:1fr;gap:26px}}
-/* TYPO */
-.typo{border-top:5px solid var(--c)}
-.typo .k{font:600 11.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--c);margin-bottom:8px}
-.typo ul{list-style:none;margin-top:12px;display:grid;gap:7px;font-size:14px;color:#46544b}
-.typo li{padding-left:18px;position:relative}.typo li::before{content:"–";position:absolute;left:0;color:var(--c)}
-/* FUSION */
-.fus{display:grid;grid-template-columns:1fr 70px 1fr;gap:10px;margin-top:24px;align-items:center}
-.fus .src{display:grid;gap:8px}
-.fus .src div,.fus .out div{border:1px solid var(--line2);background:var(--card);border-radius:10px;padding:9px 14px;font-size:13.5px;font-weight:600}
-.fus .mid{text-align:center;font:700 13px var(--mono);color:var(--g2);line-height:1.2}
-.fus .mid b{display:block;font-size:30px;color:var(--line2)}
-.fus .out div{background:#eaf0d6;border-color:var(--g3)}
-@media(max-width:700px){.fus{grid-template-columns:1fr}}
-/* TABLE */
-.tbl{width:100%;border-collapse:collapse;margin-top:22px;font-size:14.5px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
-.tbl th{font:600 11.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mut);text-align:left;padding:13px 16px;background:var(--bg2);border-bottom:1px solid var(--line2)}
-.tbl td{padding:16px;border-bottom:1px solid var(--line);vertical-align:top;color:#46544b}
-.tbl tr:last-child td{border-bottom:0}
-.tbl td:first-child{font-weight:700;color:var(--txt)}
-.tag{display:inline-block;font:500 11px var(--mono);padding:3px 9px;border-radius:99px;border:1px solid var(--line2);color:var(--mut);margin:2px 4px 2px 0}
-.tag.lock{color:#8a5d00;border-color:#d9b560;background:#fbf1d4}
-.tblw{overflow-x:auto}
-/* LIMITS */
-.lim{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:22px}
-.lim div{border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:var(--r);padding:20px 22px;background:var(--card)}
-.lim h3{font-size:16px}.lim p{color:var(--mut);font-size:14px}
-@media(max-width:900px){.lim{grid-template-columns:1fr 1fr}}@media(max-width:620px){.lim{grid-template-columns:1fr}}
-pre{background:#22302a;border-radius:var(--r);padding:24px 28px;font:13.5px/1.75 var(--mono);color:#cfe0d3;overflow-x:auto;margin-top:22px}
-pre .c{color:#8fa597}pre .k{color:#9fd0ff}pre .t{color:#f0a47a}
-footer{background:#2b4034;color:#cfe0d3;padding:56px 0 70px;font-size:14px;margin-top:0}
-footer .wrap{display:grid;grid-template-columns:1.3fr 1fr;gap:40px}
-footer p{margin-bottom:10px;max-width:62ch}footer b{color:#fff}
-@media(max-width:760px){footer .wrap{grid-template-columns:1fr}}
-/* calc */
-.calc-out{background:linear-gradient(120deg,#35553f,#4a7c59);color:#fff;border-radius:var(--r);padding:26px 28px}
-.calc-out .big{color:#fff}.calc-out .big small{color:#cfe3c6}
-.calc-out p{color:#dcebd7;font-size:13.5px;margin-top:10px}
-.note{font-size:13px;color:var(--mut);margin-top:12px;padding:10px 14px;background:#f3ecd5;border-radius:10px;border:1px solid #e3d6a8}
-/* REVEAL */
-.rv{opacity:0;transform:translateY(22px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
-.rv.in{opacity:1;transform:none}
-.rv.d1{transition-delay:.1s}.rv.d2{transition-delay:.2s}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}html{scroll-behavior:auto}}
-.prg{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--rice),var(--water));z-index:100}
-.up{position:fixed;right:22px;bottom:22px;width:46px;height:46px;border-radius:50%;background:var(--g2);color:#fff;display:grid;place-items:center;font-size:20px;box-shadow:0 10px 24px -8px rgba(30,50,35,.6);opacity:0;pointer-events:none;transition:.3s;z-index:70}
-.up.on{opacity:1;pointer-events:auto}.up:hover{text-decoration:none;transform:translateY(-3px)}
+:root{--ink:#1d2a24;--mut:#5d6b63;--bg:#f7f5ef;--card:#fff;--acc:#1b7a5a;--acc2:#b4531a;--line:#e3dfd2;--red:#d7191c}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+a{color:var(--acc)}
+header.hero{position:relative;color:#fff;min-height:78vh;display:flex;align-items:flex-end;background:#10201a url(assets/images/hero_relief_drainage.jpg) center/cover}
+header.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,20,15,.35),rgba(8,20,15,.88))}
+.hero .in{position:relative;max-width:1100px;margin:0 auto;padding:0 24px 56px;width:100%}
+.hero small{letter-spacing:.14em;text-transform:uppercase;opacity:.85}
+.hero h1{font-size:clamp(2rem,5vw,3.6rem);line-height:1.1;margin:.3em 0}
+.hero p{max-width:760px;font-size:1.1rem;opacity:.95}
+.by{margin-top:18px;font-size:.98rem}.by b{font-weight:650}
+nav{position:sticky;top:0;z-index:1000;background:rgba(247,245,239,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav .in{max-width:1100px;margin:auto;padding:10px 24px;display:flex;gap:18px;flex-wrap:wrap;font-size:.9rem}
+nav a{text-decoration:none;color:var(--ink);font-weight:550}nav a:hover{color:var(--acc)}
+section{max-width:1100px;margin:0 auto;padding:56px 24px 8px}
+h2{font-size:1.9rem;margin:0 0 .3em}h2 span{color:var(--acc)}h3{margin:1.6em 0 .4em}
+.lead{font-size:1.12rem;color:var(--mut);max-width:820px}
+.grid{display:grid;gap:16px}.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}.g4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.kpi b{display:block;font-size:2rem;color:var(--acc);line-height:1.1}.kpi span{color:var(--mut);font-size:.92rem}
+figure{margin:18px 0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+figure img{width:100%;height:auto;border-radius:8px;display:block}figcaption{font-size:.9rem;color:var(--mut);padding:8px 4px 2px}
+table{border-collapse:collapse;width:100%;font-size:.88rem;background:var(--card)}th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}th{background:#efece1;position:sticky;top:0}
+tr.row{cursor:pointer}tr.row:hover{background:#f0f7f3}tr.m1{background:#fdecea;font-weight:650}
+.tw{max-height:430px;overflow:auto;border:1px solid var(--line);border-radius:12px}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+#mapwrap{position:relative;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#dde}
+#map{height:640px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+.ctl button,.ctl select{font:inherit;padding:7px 13px;border-radius:9px;border:1px solid var(--line);background:#fff;cursor:pointer}
+.ctl button.m1b{background:var(--red);color:#fff;border-color:var(--red);font-weight:600}
+.ctl label{font-size:.9rem;color:var(--mut)}
+.leaflet-popup-content{font-size:13px;line-height:1.5;min-width:210px}.leaflet-popup-content h4{margin:0 0 4px;font-size:15px}
+.star{font-size:30px;color:var(--red);text-shadow:0 0 3px #fff,0 0 6px #fff,0 0 2px #000;line-height:30px;text-align:center}
+.pulse{width:44px;height:44px;border-radius:50%;border:3px solid var(--red);animation:p 1.8s infinite;margin:-7px 0 0 -7px}
+@keyframes p{0%{transform:scale(.5);opacity:1}100%{transform:scale(1.6);opacity:0}}
+.num{background:#fff;border:2px solid #333;border-radius:50%;font:700 10px/16px sans-serif;width:20px;height:20px;text-align:center;line-height:16px}
+.legend{background:#fffffff0;padding:8px 10px;border-radius:8px;font-size:12px;line-height:1.7;box-shadow:0 1px 6px #0004}
+.cmp{position:relative;overflow:hidden;border-radius:10px;user-select:none;touch-action:none}
+.cmp img{display:block;width:100%}.cmp .top{position:absolute;inset:0;width:50%;overflow:hidden}.cmp .top img{width:auto;height:100%;max-width:none}
+.cmp .bar{position:absolute;top:0;bottom:0;width:3px;background:#fff;box-shadow:0 0 6px #000a;left:50%}
+.cmp .tag{position:absolute;top:10px;background:#000a;color:#fff;padding:2px 9px;border-radius:6px;font-size:.8rem}
+code{background:#efece1;padding:1px 5px;border-radius:5px;font-size:.88em}pre{background:#18231e;color:#d5efe2;padding:16px;border-radius:12px;overflow:auto;font-size:.82rem;line-height:1.5}
+ol.steps li{margin:.5em 0}.warn{border-left:4px solid var(--acc2);background:#fff7f0}
+footer{margin-top:60px;background:#10201a;color:#cfe3d9;padding:34px 24px;text-align:center;font-size:.92rem}
+input[type=range]{accent-color:var(--acc)}
 </style>
 </head>
 <body>
+<header class="hero"><div class="in">
+<small>Master 1 GMS · Aix-Marseille Université · Remote sensing</small>
+<h1>Ditch sites of Antananarivo, Madagascar</h1>
+<p>Water control, rice agriculture and population in the Central Highlands of Madagascar: a remote sensing and GIS analysis of 18 ancient ditch sites around <b>Malaza 1</b>.</p>
+<div class="by">Done by <b>OUNASS Abdelaziz</b> and <b>DAGBA Honorin Amance Widékon</b> · Course of Prof. Sébastien Gadal</div>
+</div></header>
+<nav><div class="in"><a href="#area">Study area</a><a href="#map-sec">Interactive map</a><a href="#context">Context</a><a href="#data">Data</a><a href="#method">Methodology</a><a href="#results">Results</a><a href="#rs">Remote sensing</a><a href="#discussion">Discussion</a><a href="#repo">Repository</a></div></nav>
 
-<div class="prg" id="prg"></div><a class="up" id="up" href="#top" aria-label="Retour en haut">↑</a>
-<header class="banner" id="top">
-  <div class="wrap">
-    <div>
-      <span class="badge">Télédétection</span><span class="st-chip"><span class="dot"></span>Projet en cours · décembre 2026</span>
-      <h1>Détection des <em>sites à fossés</em> de Malaza, Madagascar</h1>
-      <p class="sub">Télédétection, analyse de données et fusion de données pour comprendre comment l'eau, le riz et le relief organisent un système territorial des Hautes Terres.</p>
-      <div class="meta">
-        <div>Travail réalisé par <b>Ounass et Amance</b> · Master 1 Géomatique et Modélisation Spatiale, Aix-Marseille Université</div>
-        <div>Cours : <b>télédétection et sites à fossés (M. Gadal)</b> · Année universitaire <b>2026 – 2027</b></div>
-        <div>Outils : <b>QGIS, TerrSet, GRASS</b></div>
-      </div>
-    </div>
-    <figure class="hero-img">
-      <img src="assets/hero_relief_reseau.jpg" alt="Relief ombré de la zone de Malaza avec le réseau hydrographique modélisé en bleu">
-      <figcaption>Relief GLO-30 et cours d'eau modélisés</figcaption>
-    </figure>
-  </div>
-</header>
+<section id="area">
+<h2>Study <span>area</span></h2>
+<p class="lead">The study area, in the Antananarivo region, is a 5.6 × 4.5 km window (25.6 km²) in the Hautes Terres of Madagascar, centred on the reference site <b>Malaza 1</b> (47.35237° E, 18.76820° S). It is a gently dissected plateau at 1,250–1,420 m a.s.l. where ancient defensive and hydraulic ditches (“sites à fossés”) occupy the crests between small valleys.</p>
+<div class="grid g4">
+<div class="card kpi"><b>25.6 km²</b><span>5.63 km × 4.54 km, UTM zone 38S (EPSG:32738)</span></div>
+<div class="card kpi"><b>1,246–1,419 m</b><span>elevation range (mean 1,277 m), Copernicus GLO-30 DEM</span></div>
+<div class="card kpi"><b>18</b><span>ditch sites digitised by the students (centres)</span></div>
+<div class="card kpi"><b>1</b><span>reference site: Malaza 1, 13 m from the field point</span></div>
+</div>
+<figure><img src="assets/images/fig1_study_area_map.jpg" alt="Study area map"><figcaption>Figure 1 – Study area: hillshade, DEM-derived streams, probable rice (green) and the 18 ditch sites coloured by typology. Malaza 1 is the red star.</figcaption></figure>
+</section>
 
-<nav id="nav"><div class="wrap">
-  <a class="logo" href="#top" style="text-decoration:none">Malaza<span>.</span></a>
-  <ul>
-    <li><a href="#introduction">Introduction</a></li>
-    <li><a href="#methodologie">Méthodologie</a></li>
-    <li><a href="#teledetection">Télédétection</a></li>
-    <li><a href="#analyse">Analyse</a></li>
-    <li><a href="#fusion">Fusion</a></li>
-    <li><a href="#sites">Sites à fossés</a></li>
-    <li><a href="#projet">Projet</a></li>
-  </ul>
-</div></nav>
+<section id="map-sec">
+<h2>Interactive <span>map</span></h2>
+<p class="lead">Zoom, pan and switch layers. Click a site (or a row of the table below) to fly to it and read its attributes. <b>Malaza 1</b> is drawn as a red star with a dashed halo so it stands out from the 17 other sites.</p>
+<div class="ctl">
+<button onclick="zoomArea()">⤢ Study area</button>
+<button class="m1b" onclick="zoomSite(M1)">★ Malaza 1</button>
+<select id="sel" onchange="if(this.value)zoomSite(+this.value)"><option value="">Zoom to site…</option></select>
+<label>Overlay opacity <input id="op" type="range" min="0" max="100" value="70"></label>
+</div>
+<div id="mapwrap"><div id="map"></div></div>
+<p style="font-size:.85rem;color:var(--mut)">Basemaps: OpenStreetMap and Esri World Imagery (internet connection required). Overlays are computed from the DEM and Sentinel-2; no restricted imagery is displayed.</p>
+</section>
 
-<div class="wrap">
-  <div class="figs rv">
-    <div class="fig"><b data-n="25.6" data-d="1">0</b><span>km² étudiés<br>(563 × 454 pixels)</span></div>
-    <div class="fig"><b data-n="10">0<small>m</small></b><span>résolution Sentinel-2<br>après pansharpening</span></div>
-    <div class="fig"><b data-n="2">0</b><span>dates Sentinel-2 :<br>sèche et fin des pluies</span></div>
-    <div class="fig"><b data-n="172">0<small>m</small></b><span>de dénivelé : de 1 247<br>à 1 419 m d'altitude</span></div>
-    <div class="fig"><b data-n="7.3" data-d="1">0<small>°</small></b><span>pente moyenne<br>du terrain</span></div>
-    <div class="fig"><b data-n="40">0<small>km</small></b><span>de cours d'eau<br>modélisés (seuil 0,2 km²)</span></div>
-  </div>
+<section id="context">
+<h2>Context and <span>hypothesis</span></h2>
+<p class="lead">The Hautes Terres of Madagascar host thousands of ancient settlements surrounded by one to several ditches. Prof. Gadal’s course frames them as a <b>territorial system</b>: control of water enabled irrigated rice agriculture, which in turn supported population and social organisation.</p>
+<div class="grid g2">
+<div class="card"><h3 style="margin-top:0">Working hypothesis</h3><p>Ditch sites sit on crests, close enough to streams and rice fields to control water, but not on the valley floor: <b>water control → rice agriculture → population</b>.</p></div>
+<div class="card"><h3 style="margin-top:0">Reference results used as benchmark</h3><p>Accima (2025): sites mostly between <b>1,300 and 1,350 m</b>, mean diameter ≈ 100–112 m. Gadal et al. (2026): sites located about <b>250–1,200 m</b> from streams.</p></div>
+</div>
+<div class="card warn" style="margin-top:16px"><b>What changed in this version.</b> A first automatic detection (42 candidates from Laplacian/PCA ring detection) proved unreliable. The analysis was redone from <b>18 centres digitised by the students</b> by photo-interpretation, and extended with aspect, random-point controls and correlation analysis.</div>
+</section>
+
+<section id="data">
+<h2>Data</h2>
+<div class="tw"><table>
+<tr><th>Layer</th><th>Source</th><th>Resolution</th><th>Use</th></tr>
+<tr><td>Digital elevation model</td><td>Copernicus GLO-30</td><td>30 m → 10 m</td><td>elevation, slope, aspect, TPI, TWI, streams</td></tr>
+<tr><td>Sentinel-2 (30 Jun 2025, dry season)</td><td>ESA / Copernicus</td><td>10 m (SWIR pan-sharpened)</td><td>NDVI, true/false colour</td></tr>
+<tr><td>Sentinel-2 (27 Mar 2026, end of rains)</td><td>ESA / Copernicus</td><td>10 m</td><td>NDVI, MNDWI, seasonal change (rice proxy)</td></tr>
+<tr><td>Site centres (18)</td><td>Photo-interpretation by the students</td><td>point</td><td>sites, 100 m discs</td></tr>
+<tr><td>Streams</td><td>D8 flow accumulation from the DEM</td><td>10 m</td><td>distances, stream order</td></tr>
+</table></div>
+<p style="font-size:.9rem;color:var(--mut);margin-top:10px">Very-high-resolution Pléiades imagery was used locally for course work only. It is restricted data, <b>it is not published here</b>, and no Pléiades-derived raster or value appears in this repository.</p>
+</section>
+
+<section id="method">
+<h2>Method<span>ology</span></h2>
+<ol class="steps">
+<li><b>Site definition.</b> The 18 digitised centres become discs of 100 m diameter (mean size reported in the literature). Zones used for statistics: inner disc (80 %), ring (93–107 %) and outer ring (115–140 %).</li>
+<li><b>Terrain.</b> Elevation, slope and aspect from the 10 m DEM; topographic position (TPI) as site elevation minus the mean in a 300 m radius (crest &gt; +4 m, valley floor &lt; −4 m); topographic wetness index (TWI).</li>
+<li><b>Aspect.</b> Downslope azimuth from the DEM gradient, circular mean over about 90 m (cells with slope &lt; 2° ignored), octant classes, circular uniformity test (Rayleigh) and comparison with random points (χ²).</li>
+<li><b>Hydrology.</b> D8 flow accumulation, DEM-derived streams (139 segments), distance of each site to the nearest stream and to surface water (MNDWI &gt; 0).</li>
+<li><b>Probable rice (proxy).</b> Cells where NDVI increases strongly between dry season and end of rains (dNDVI &gt; 0.275), slope &lt; 5° and TWI ≥ 6.18. Distance to rice and rice area within 0.5, 1 and 2 km.</li>
+<li><b>Relative typology.</b> Each site is classified by percentiles of the 18 sites: <i>occupied</i> (lowest 20 % vegetation index), <i>cultivated</i> (highest 33 % seasonal change), <i>irrigation/water</i> (high TWI and wetness), otherwise <i>abandoned/fallow</i>.</li>
+<li><b>Random control.</b> 2,000 random points (seed 42) on the study area; medians compared with the sites by a Mann–Whitney test.</li>
+<li><b>Spatial pattern.</b> Clark–Evans nearest-neighbour index.</li>
+<li><b>Correlations.</b> Spearman rank correlations between site descriptors (JASP 0.99), Holm correction for multiple tests.</li>
+<li><b>Indicative carrying capacity.</b> Rice within 1 km × 2.5 t paddy/ha × 0.65 milling rate ÷ 150 kg rice/person/year. This is an order of magnitude, not a census.</li>
+</ol>
+<p>Tools: QGIS 3.44 (GDAL, OpenCV, NumPy, SciPy, Matplotlib) for computation, TerrSet for the upstream image processing, JASP for statistics. Everything is scripted in <code>scripts/malaza_pipeline.py</code>.</p>
+</section>
+
+<section id="results">
+<h2><span>Results</span></h2>
+<div class="grid g4">
+<div class="card kpi"><b>15 / 18</b><span>sites on crests or summits (3 on slopes, 0 in valley floors)</span></div>
+<div class="card kpi"><b>1,287 m</b><span>median elevation (1,260–1,395 m)</span></div>
+<div class="card kpi"><b>231 m</b><span>median distance to the nearest stream; 44 % within 250–1,200 m</span></div>
+<div class="card kpi"><b>139 m</b><span>median distance to probable rice</span></div>
+<div class="card kpi"><b>59.5 ha</b><span>median probable rice within 1 km</span></div>
+<div class="card kpi"><b>≈ 645</b><span>indicative people supported per site (160–1,157)</span></div>
+<div class="card kpi"><b>477 ha</b><span>probable rice in the area (18.7 %)</span></div>
+<div class="card kpi"><b>R = 0.92</b><span>Clark–Evans, z = −0.63: no significant clustering</span></div>
 </div>
 
-<!-- INTRODUCTION -->
-<section id="introduction">
-  <div class="wrap">
-    <div class="eyebrow rv">Introduction</div>
-    <h2 class="rv">Contexte, problématique et démarche</h2>
-    <p class="lead rv d1">Les sites à fossés des Hautes Terres sont des habitats fortifiés anciens. Beaucoup sont mal cartographiés et menacés par l'érosion, l'extension agricole et l'urbanisation.</p>
+<h3>Typology</h3>
+<p>Of the 18 sites, 8 are classified <b>abandoned/fallow</b>, 5 <b>cultivated</b>, 4 <b>occupied</b> and 1 <b>irrigation/water</b>. The classes are relative to the 18 sites (percentile thresholds), so they describe contrasts between sites rather than absolute land use.</p>
 
-    <div class="callout rv">
-      <span class="tagline">Hypothèse directrice du cours</span>
-      <p>Dans les sites à fossés, l'enjeu principal est la <b>maîtrise de l'eau</b>. Contrôler les sources, c'est contrôler l'agriculture, donc la population qui peut vivre sur place. La surface de riz permet d'estimer ce nombre d'habitants.</p>
-      <p><b>Question centrale :</b> comment relief, eau, riz et sites s'articulent-ils sur le territoire de Malaza, et pourquoi certains sites ont-ils été abandonnés, réutilisés ou urbanisés ?</p>
-    </div>
+<h3>Sites versus random points</h3>
+<div class="tw"><table>
+<tr><th>Variable</th><th>Sites (median)</th><th>Random (median)</th><th>Mann–Whitney p</th></tr>
+<tr><td>Elevation (m)</td><td>1287.0</td><td>1268.7</td><td>0.004</td></tr>
+<tr><td>Slope (°)</td><td>3.2</td><td>5.1</td><td>0.033</td></tr>
+<tr><td>TWI</td><td>5.5</td><td>6.2</td><td>0.063</td></tr>
+<tr><td>TPI 300 m (m)</td><td>11.7</td><td>−0.5</td><td>&lt; 0.001</td></tr>
+<tr><td>Distance to stream (m)</td><td>277.8</td><td>192.0</td><td>0.001</td></tr>
+<tr><td>Distance to surface water (m)</td><td>985.8</td><td>719.1</td><td>0.020</td></tr>
+<tr><td>Distance to probable rice (m)</td><td>138.9</td><td>64.0</td><td>0.001</td></tr>
+</table></div>
+<p>The ditch sites are significantly <b>higher, flatter, more dominant in the landscape (TPI) and farther from streams</b> than random locations, yet within a few hundred metres of rice land. This supports a “control from above” model: crest positions overlooking the irrigable bottoms rather than the bottoms themselves.</p>
+<div class="grid g2">
+<figure><img src="assets/images/fig4_typology_vs_random.jpg" alt=""><figcaption>Figure 2 – Typology and comparison with random points.</figcaption></figure>
+<figure><img src="assets/images/fig3_elevation_position.jpg" alt=""><figcaption>Figure 3 – Site elevation (1,300–1,350 m band of Accima, 2025, highlighted) and topographic position.</figcaption></figure>
+<figure><img src="assets/images/fig2_distance_to_streams.jpg" alt=""><figcaption>Figure 4 – Distance to streams (250–1,200 m range of Gadal et al., 2026 highlighted).</figcaption></figure>
+<figure><img src="assets/images/fig6_rice_vs_streams.jpg" alt=""><figcaption>Figure 5 – Probable rice within 1 km versus distance to the nearest stream.</figcaption></figure>
+</div>
 
-    <div class="flow">
-      <div class="node rv" style="--c:var(--water)"><div class="ic">💧</div><h3>Sources et cours d'eau</h3><p>Réseau hydrographique, bassins versants, zones humides, fossés de dérivation.</p></div>
-      <div class="arr">→</div>
-      <div class="node rv d1" style="--c:var(--rice)"><div class="ic">🌾</div><h3>Rizières et cultures</h3><p>La surface de riz irrigué dépend de l'eau que l'on sait capter et distribuer.</p></div>
-      <div class="arr">→</div>
-      <div class="node rv d2" style="--c:var(--terra)"><div class="ic">🏘️</div><h3>Population possible</h3><p>Surface de riz × rendement ÷ besoins : un ordre de grandeur de la capacité d'accueil.</p></div>
-    </div>
+<h3>Aspect (exposure)</h3>
+<p>Aspect classes: N 5, NE 2, E 0, SE 0, S 4, SW 1, W 4, NW 2. Mean direction 307° (north-west) but weak concentration (R = 0.35); the Rayleigh test (p = 0.115) and the χ² test against random points (p = 0.23) do <b>not</b> show a significant preferred exposure. Aspect therefore does not discriminate ditch sites in this sample.</p>
+<figure><img src="assets/images/fig7_aspect.jpg" alt=""><figcaption>Figure 6 – Aspect of the 18 sites compared with random points.</figcaption></figure>
 
-    <div class="grid2">
-      <div class="card rv"><h3>Pourquoi un système territorial ?</h3><p class="mut" style="font-size:15px">Un site isolé ne s'explique pas. On étudie une zone de 25,6 km² autour de Malaza, où l'on peut lire ensemble le relief, l'eau, les rizières, les sites et l'urbanisation.</p></div>
-      <div class="card rv d1"><h3>Problématique envisagée</h3><p class="mut" style="font-size:15px">Anthropisation et urbanisation des systèmes à fossés de Malaza. Ce choix est à confirmer : il est consigné, avec ses arguments, dans le registre de décisions.</p></div>
-    </div>
-  </div>
+<h3>Correlations</h3>
+<p>Of 91 Spearman pairs, 23 are significant at p &lt; 0.05 and 6 survive Holm correction. They are mostly <em>structural</em> relations between DEM derivatives (elevation–TPI +0.84, TWI–TPI −0.88, elevation–TWI −0.80), plus elevation–distance to rice (+0.86), TPI–distance to rice (+0.86) and the vegetation/water index pair. Elevation is also negatively related to northness (−0.71) and to rice within 1 km (−0.64): <b>the higher the site, the farther from rice land and the fewer rice hectares around it</b>.</p>
+<p>Two groups emerge: <b>high crest sites</b> (sites 5–8, elevation &gt; 1,300 m, 322–436 m from rice) and <b>low sites</b> (13, 14, 15, 18; ≈ 1,260–1,273 m, 32–62 m from rice, 96–107 ha of rice within 1 km).</p>
+
+<h3>Malaza 1</h3>
+<div class="card" style="border-color:#f1b5b3">The reference site (site 7) lies at <b>1,353 m</b>, on a pronounced crest (TPI +30.7 m), facing west (274°), 535 m from the nearest stream and 368 m from probable rice, with 48.7 ha of rice within 1 km. It is classified <b>cultivated</b>. It belongs to the <b>high crest</b> group: more dominant and more isolated from water than most sites, consistent with a control-from-above role.</div>
+
+<h3>All sites <small style="font-weight:400;color:var(--mut)">(click a row to zoom)</small></h3>
+<div class="tw"><table id="tbl"><thead><tr><th>Site</th><th>Typology</th><th>Elev. (m)</th><th>Slope (°)</th><th>TPI (m)</th><th>Aspect</th><th>Stream (m)</th><th>Rice (m)</th><th>Rice 1 km (ha)</th><th>Pop. (indic.)</th></tr></thead><tbody></tbody></table></div>
+
+<h3>Indicative carrying capacity</h3>
+<div class="card"><div class="ctl" style="margin-top:0">
+<label>Site <select id="psite"></select></label>
+<label>Paddy yield <input id="py" type="range" min="1" max="5" step=".1" value="2.5"> <b id="pyv">2.5</b> t/ha</label>
+<label>Consumption <input id="pc" type="range" min="100" max="250" step="5" value="150"> <b id="pcv">150</b> kg/person/yr</label></div>
+<div style="font-size:1.4rem"><b id="pout">–</b> <span style="font-size:.95rem;color:var(--mut)">people supported by probable rice within 1 km (milling rate 0.65)</span></div></div>
 </section>
 
-<!-- METHODOLOGIE -->
-<section id="methodologie" class="alt">
-  <div class="wrap">
-    <div class="eyebrow rv">Méthodologie</div>
-    <h2 class="rv">De l'image satellite au système territorial</h2>
-    <p class="lead rv d1">Huit étapes, regroupées en trois parties notées séparément. Quatre sont terminées, une est en cours.</p>
-
-    <div class="pipe" id="pipe">
-      <div class="fill" id="pfill"></div>
-      <div class="st d"><i>1</i><div><b>Données</b><span>S2, S1, MNT, Pléiades</span></div></div>
-      <div class="st d"><i>2</i><div><b>Prétraitement</b><span>découpe, grille 10 m</span></div></div>
-      <div class="st d"><i>3</i><div><b>Indices</b><span>NDVI, NDWI, MNDWI</span></div></div>
-      <div class="st d"><i>4</i><div><b>Hydrologie</b><span>MNT, flux, bassins</span></div></div>
-      <div class="st w"><i>5</i><div><b>Référence</b><span>sites et classes</span></div></div>
-      <div class="st"><i>6</i><div><b>Classification</b><span>et validation</span></div></div>
-      <div class="st"><i>7</i><div><b>Croisements</b><span>système territorial</span></div></div>
-      <div class="st"><i>8</i><div><b>Fusion</b><span>et évaluation</span></div></div>
-    </div>
-
-    <h3 class="sub-h rv">Registre de décisions</h3>
-    <p class="mut rv" style="max-width:68ch">Chaque choix est écrit et argumenté, comme le demande le cours. Voici les principaux.</p>
-    <details class="rv"><summary><span class="id">D-1</span>Zone d'étude : 25,6 km² autour de Malaza</summary><p><b>Choix :</b> zone « Rio Malaza 1 », grille de 563 × 454 pixels à 10 m en WGS 84 / UTM 38 S (EPSG:32738). <b>Pourquoi :</b> travailler sur un système territorial et pas sur un site isolé, tout en gardant une zone assez petite pour la photo-interprétation.</p></details>
-    <details><summary><span class="id">D-2</span>Problématique : anthropisation et urbanisation</summary><p><b>Choix provisoire :</b> étudier l'anthropisation et l'urbanisation des systèmes à fossés. <b>Pourquoi :</b> elle relie directement la maîtrise de l'eau, le riz et le devenir des sites. <b>À confirmer</b> après la classification.</p></details>
-    <details><summary><span class="id">D-3</span>Deux dates Sentinel-2 : saison sèche et fin des pluies</summary><p><b>Choix :</b> 30 juin 2025 et 27 mars 2026 (tuile T38KQE, niveau L2A). <b>Pourquoi :</b> le contraste entre les deux saisons révèle les rizières. <b>Limite :</b> une image d'avril-mai, juste après les pluies, serait idéale.</p></details>
-    <details><summary><span class="id">D-4</span>Modèle numérique : Copernicus GLO-30, un modèle de surface</summary><p><b>Choix :</b> GLO-30 (TanDEM-X, 30 m), rééchantillonné à 10 m par interpolation cubique. <b>Limite :</b> l'information reste à 30 m et le modèle décrit la surface (arbres, toits), pas le sol nu.</p></details>
-    <details><summary><span class="id">D-5</span>Pansharpening Sentinel-2 : 20 m vers 10 m</summary><p><b>Choix :</b> interpolation bilinéaire des bandes à 20 m, multipliée par le rapport de luminance des bandes à 10 m. Les bandes à 60 m ne sont pas traitées. <b>Limite :</b> méthode simple, non évaluée. Un test par dégradation puis reconstruction est prévu en partie 3.</p></details>
-    <details><summary><span class="id">D-6</span>Hydrographie : seuil de 0,2 km² de bassin amont</summary><p><b>Choix :</b> GRASS <code>r.watershed</code>, réseau défini à partir de 2 000 cellules d'accumulation. <b>Résultat :</b> environ 40 km de cours d'eau. Le seuil sera testé en partie 2.</p></details>
-    <details><summary><span class="id">D-7</span>Pléiades : usage local uniquement</summary><p><b>Choix :</b> les images Pléiades 50 cm servent à la photo-interprétation des fossés. Cette page présente les produits issus de Sentinel et de Copernicus.</p></details>
-    <details><summary><span class="id">D-8</span>Réflectances Sentinel-2 L2A : décalage de −1 000</summary><p><b>Choix :</b> le décalage radiométrique du produit L2A est corrigé dans tous les indices et pour l'affichage. Sans lui, les indices sont biaisés.</p></details>
-  </div>
+<section id="rs">
+<h2>Remote <span>sensing</span> views</h2>
+<p class="lead">Drag the slider to compare the dry season (30 Jun 2025) with the end of the rains (27 Mar 2026) from Sentinel-2.</p>
+<div class="grid g2">
+<div><h3 style="margin-top:0">NDVI</h3><div class="cmp" data-a="assets/images/ndvi_2025.jpg" data-b="assets/images/ndvi_2026.jpg" data-la="2025 dry" data-lb="2026 wet"></div></div>
+<div><h3 style="margin-top:0">True colour</h3><div class="cmp" data-a="assets/images/s2_2025_true_colour.jpg" data-b="assets/images/s2_2026_true_colour.jpg" data-la="2025 dry" data-lb="2026 wet"></div></div>
+</div>
+<div class="grid g2">
+<figure><img src="assets/images/ndvi_difference_2026_minus_2025.jpg" alt=""><figcaption>NDVI difference (March 2026 minus June 2025): strong increases mark irrigated/cultivated bottoms.</figcaption></figure>
+<figure><img src="assets/images/twi.jpg" alt=""><figcaption>Topographic wetness index from the 10 m DEM.</figcaption></figure>
+<figure><img src="assets/images/mndwi_2026.jpg" alt=""><figcaption>MNDWI, March 2026 (SWIR1 pan-sharpened to 10 m).</figcaption></figure>
+<figure><img src="assets/images/s2_2026_false_colour.jpg" alt=""><figcaption>Sentinel-2 false colour, March 2026.</figcaption></figure>
+</div>
 </section>
 
-<!-- TELEDETECTION -->
-<section id="teledetection">
-  <div class="wrap">
-    <div class="part-h rv"><span class="part-n" style="--c:var(--water)">01</span><div><div class="eyebrow" style="margin:0 0 6px">Partie 1 · Détection</div><h2 style="margin:0">Télédétection : fossés et surfaces en eau</h2></div></div>
-    <p class="lead rv d1">Où sont les fossés, les surfaces en eau et les rizières ? Les images Sentinel-2 à deux dates et leurs indices en donnent une première lecture.</p>
-    <div class="prog rv"><span>AVANCEMENT 5 / 9</span><div class="bar"><i data-w="55" style="--c:var(--water)"></i></div></div>
-    <ul class="chk rv">
-      <li class="d">Sentinel-2 à deux dates, 13 bandes chacune</li>
-      <li>Couche de référence : sites, riz, eau, bâti, culture</li>
-      <li class="d">Pansharpening des bandes à 20 m vers 10 m</li>
-      <li>Classification supervisée (maximum de vraisemblance)</li>
-      <li class="d">Indices NDVI, NDWI et MNDWI, composites couleur</li>
-      <li>Validation par blocs spatiaux</li>
-      <li class="d">ACP sur les bandes visibles et proche infrarouge</li>
-      <li>Cartographie de l'eau permanente et saisonnière</li>
-      <li class="d">Pléiades 50 cm : 4 bandes pansharpen (usage local)</li>
-    </ul>
-
-    <h3 class="sub-h rv">Explorer la zone, couche par couche</h3>
-    <p class="mut rv" style="max-width:70ch">Toutes les images sont calculées à partir de Sentinel-2 et du modèle Copernicus. Le point rouge marque le site de Malaza 1.</p>
-    <div class="explorer">
-      <div class="tabs" role="tablist" aria-label="Couches"></div>
-      <div>
-        <div class="stage" id="stage"><div class="pin" id="pin"><span>Malaza 1</span></div></div>
-        <div class="cap"><p id="capt"></p><div style="display:grid;gap:10px;justify-items:end"><div class="leg" id="leg"></div><label class="tgl"><input type="checkbox" id="pintog" checked> afficher Malaza 1</label></div></div>
-      </div>
-    </div>
-
-    <h3 class="sub-h rv">Laboratoire NDVI : où la végétation est-elle dense ?</h3>
-    <p class="mut rv" style="max-width:70ch">Déplace le seuil : les pixels dont le NDVI dépasse la valeur choisie s'illuminent sur l'image en couleurs naturelles. Le point rouge marque Malaza 1. Ces pixels sont de la végétation dense, pas forcément du riz.</p>
-    <div class="lab-grid">
-      <div class="cv rv" style="position:relative"><canvas id="lab" width="563" height="454" aria-label="Pixels dépassant le seuil NDVI"></canvas><div class="pin"><span>Malaza 1</span></div></div>
-      <div class="ctl rv d1">
-        <div class="seg" role="group" aria-label="Date"><button id="d26" aria-pressed="true">27 mars 2026</button><button id="d25" aria-pressed="false">30 juin 2025</button></div>
-        <div><label for="thr">Seuil NDVI <output id="thrv">0,50</output></label><input id="thr" type="range" min="0.1" max="0.9" step="0.01" value="0.5"></div>
-        <div class="res"><div class="big"><span id="pct">53</span><small>% de la zone</small></div><p><b id="ha">1 360</b> ha de végétation dense, soit <b id="km">13,6</b> km².</p><div class="hist" id="hist" aria-hidden="true"></div><p style="margin-top:6px">Distribution du NDVI sur les 255 502 pixels.</p></div>
-        <p class="note" id="labnote" hidden>Ce laboratoire a besoin d'un serveur web (par exemple GitHub Pages). Ouvert directement depuis un fichier, le navigateur bloque la lecture des pixels.</p>
-      </div>
-    </div>
-
-    <h3 class="sub-h rv">Saison sèche contre fin des pluies</h3>
-    <div class="cmp-head rv">
-      <p class="mut" style="max-width:56ch">Glisse le curseur pour comparer. Le paysage change beaucoup : les fonds de vallée restent verts en saison sèche, les versants verdissent après les pluies.</p>
-      <div class="seg" role="group" aria-label="Type d'image"><button id="m-ndvi" aria-pressed="true">Végétation (NDVI)</button><button id="m-nat" aria-pressed="false">Couleurs naturelles</button></div>
-    </div>
-    <div class="cmp rv" id="cmp" tabindex="0" role="slider" aria-label="Comparer saison sèche et fin des pluies" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
-      <img id="cmpB" alt="Fin des pluies, 27 mars 2026">
-      <img id="cmpA" class="top" alt="Saison sèche, 30 juin 2025">
-      <span class="lab l">30 juin 2025 · saison sèche</span><span class="lab r">27 mars 2026 · fin des pluies</span>
-      <div class="pin"><span>Malaza 1</span></div>
-      <div class="hdl" id="hdl"></div>
-    </div>
-    <div class="stats">
-      <div class="stat rv"><b>13 %</b><p>des pixels ont un NDVI supérieur à 0,5 en saison sèche</p></div>
-      <div class="stat rv d1"><b>53 %</b><p>des pixels ont un NDVI supérieur à 0,5 à la fin des pluies</p></div>
-      <div class="stat rv d2"><b>0,34 → 0,52</b><p>NDVI moyen de la zone entre les deux dates</p></div>
-    </div>
-  </div>
+<section id="discussion">
+<h2>Discussion and <span>limits</span></h2>
+<div class="grid g2">
+<div class="card"><h3 style="margin-top:0">What the results support</h3><ul>
+<li>Ditch sites are placed on crests, flatter and higher than random, within a few hundred metres of probable rice.</li>
+<li>They are not at the valley bottom but overlook it: coherent with a water-control strategy.</li>
+<li>Their distance to streams is of the order expected from the literature (median 231–278 m, somewhat below the 250–1,200 m range at the lower end).</li>
+<li>Elevation is mostly in 1,260–1,300 m here, i.e. lower than the 1,300–1,350 m band reported by Accima (2025) in a wider area.</li></ul></div>
+<div class="card"><h3 style="margin-top:0">Limits</h3><ul>
+<li>Small sample (n = 18) and one area: tests have low power.</li>
+<li>Many descriptors derive from the same DEM and are redundant; only 6 correlations survive correction.</li>
+<li>Centres come from visual interpretation and may be biased towards visible sites.</li>
+<li>Typology is <b>relative</b> to the 18 sites, not an absolute land-use map.</li>
+<li>Rice is a phenological proxy; the population figure is an indicative order of magnitude.</li>
+<li>Streams are modelled from a 30 m DEM resampled to 10 m, not surveyed.</li></ul></div>
+</div>
+<p>Next steps: validate rice and typology with field data, extend the sample to the whole ditch-site district, add the double-wall (rampart–ditch) geometry and test a multi-site territorial model.</p>
 </section>
 
-<!-- ANALYSE -->
-<section id="analyse" class="alt">
-  <div class="wrap">
-    <div class="part-h rv"><span class="part-n" style="--c:var(--rice)">02</span><div><div class="eyebrow" style="margin:0 0 6px">Partie 2 · Analyse de données</div><h2 style="margin:0">Relief, eau, riz et sites : les relations</h2></div></div>
-    <p class="lead rv d1">Le relief dessine déjà le réseau d'eau. Il reste à mesurer comment les sites et les rizières s'y placent.</p>
-    <div class="prog rv"><span>AVANCEMENT 2 / 8</span><div class="bar"><i data-w="25" style="--c:var(--rice)"></i></div></div>
-    <ul class="chk rv">
-      <li class="d">MNT, pente et altitude à 10 m</li>
-      <li>Comparaison avec des points aléatoires</li>
-      <li class="d">Réseau hydrographique et bassins versants</li>
-      <li>Typologie : abandonné, réutilisé, urbanisé</li>
-      <li>Distances site → cours d'eau, riz, village</li>
-      <li>Capacité d'accueil : surface de riz × rendement</li>
-      <li>Pourcentages d'occupation à 100, 250 et 500 m</li>
-      <li>Pourquoi certains sites disparaissent</li>
-    </ul>
-
-    <div class="split" style="margin-top:46px">
-      <div>
-        <h3 class="sub-h rv" style="margin-top:0">Là où l'eau veut aller</h3>
-        <ul class="ul">
-          <li class="rv">Accumulation de flux, sens de drainage et bassins versants calculés avec GRASS <code>r.watershed</code>, dans QGIS.</li>
-          <li class="rv d1">Seuil de 0,2 km² de bassin amont : environ 40 km de cours d'eau modélisés.</li>
-          <li class="rv d2">Indice d'humidité topographique (TWI) : les fonds de vallée, où se concentrent les rizières, ressortent en bleu foncé.</li>
-          <li class="rv">Malaza 1 se trouve près d'une tête de vallon, au centre de la zone.</li>
-        </ul>
-      </div>
-      <div class="rv d1">
-        <div style="position:relative"><img src="assets/twi.jpg" alt="Indice d'humidité topographique de la zone de Malaza 1" loading="lazy"><div class="pin"><span>Malaza 1</span></div></div>
-        <p class="mut" style="font-size:13px;margin-top:10px">Indice d'humidité topographique. Le MNT d'origine fait 30 m : les motifs en damier des fonds plats sont un artefact de résolution.</p>
-      </div>
-    </div>
-
-    <h3 class="sub-h rv">Simulateur de capacité d'accueil</h3>
-    <p class="mut rv" style="max-width:72ch">C'est l'idée de M. Gadal : la surface de riz donne le nombre d'habitants possible. Les valeurs ci-dessous sont des exemples modifiables, pas des résultats. La vraie surface de riz viendra de la classification.</p>
-    <div class="lab-grid">
-      <div class="ctl rv">
-        <div><label for="c-ha">Surface de rizières <output id="o-ha">120 ha</output></label><input id="c-ha" type="range" min="10" max="600" step="10" value="120"></div>
-        <div><label for="c-y">Rendement en paddy <output id="o-y">2,5 t/ha</output></label><input id="c-y" type="range" min="1" max="6" step="0.1" value="2.5"></div>
-        <div><label for="c-c">Récoltes par an <output id="o-c">1</output></label><input id="c-c" type="range" min="1" max="2" step="1" value="1"></div>
-        <div><label for="c-k">Consommation de riz blanc <output id="o-k">120 kg/hab/an</output></label><input id="c-k" type="range" min="80" max="160" step="5" value="120"></div>
-      </div>
-      <div class="rv d1">
-        <div class="calc-out"><div class="big"><span id="c-res">1 625</span><small>habitants</small></div><p>Formule : surface × rendement × récoltes × 0,65 (passage du paddy au riz blanc) ÷ consommation par habitant.</p></div>
-        <p class="note">Les valeurs par défaut sont des ordres de grandeur pédagogiques, à remplacer par des sources citées avant toute conclusion.</p>
-      </div>
-    </div>
-  </div>
+<section id="repo">
+<h2>Repository <span>structure</span></h2>
+<pre>Malaza_Ditch_Sites_Project/
+├── README.md
+├── docs/                      GitHub Pages site (this page)
+│   ├── index.html
+│   └── assets/{images, data, overlays}
+├── inputs/site_centres_validated.gpkg   the 18 digitised centres
+├── scripts/malaza_pipeline.py           full analysis (QGIS Python)
+├── outputs/
+│   ├── tables/    sites_attributes.csv, summary.json
+│   ├── figures/   fig1–fig7
+│   ├── rasters/   probable rice, dNDVI, distances, aspect
+│   ├── vectors/   validated_sites.gpkg
+│   └── terrset_export/   .rst/.rdc and shapefiles for TerrSet
+└── qgis/malaza_ditch_sites.qgz</pre>
+<p>Raw data are kept once in the shared course data folder and are referenced by path in the script, not duplicated. Downloads: <a href="assets/data/sites.geojson">sites.geojson</a> · <a href="assets/data/streams.geojson">streams.geojson</a> · <a href="assets/data/sites_attributes.csv">sites_attributes.csv</a> · <a href="assets/data/summary.json">summary.json</a>.</p>
+<h3>References</h3>
+<ul style="font-size:.92rem;color:var(--mut)"><li>Accima (2025). Thesis on the ditch sites of the Madagascar Highlands.</li><li>Gadal, S. et al. (2026). CNES work on ditch sites and territorial systems (Madagascar).</li></ul>
 </section>
+<footer><b>OUNASS Abdelaziz · DAGBA Honorin Amance Widékon</b><br>Master 1 GMS, Aix-Marseille Université · Course: Prof. Sébastien Gadal · 2026<br>Data: Copernicus GLO-30 DEM and Sentinel-2 (ESA/Copernicus). Basemaps © OpenStreetMap contributors, Esri.</footer>
 
-<!-- FUSION -->
-<section id="fusion">
-  <div class="wrap">
-    <div class="part-h rv"><span class="part-n" style="--c:var(--terra)">03</span><div><div class="eyebrow" style="margin:0 0 6px">Partie 3 · Fusion de données</div><h2 style="margin:0">Que gagne-t-on à croiser les sources ?</h2></div></div>
-    <p class="lead rv d1">Aucune source ne voit tout : l'optique voit la végétation, le radar sent l'humidité et la rugosité, le relief dit où l'eau va. Cette partie n'est pas commencée.</p>
-    <div class="prog rv"><span>AVANCEMENT 0 / 5</span><div class="bar"><i data-w="0" style="--c:var(--terra)"></i></div></div>
-
-    <div class="grid2">
-      <div class="card rv"><h3>Fusion au niveau du pixel</h3><p class="mut" style="font-size:15px">Empiler optique, radar et relief, puis classer. On compare avec chaque source seule pour mesurer le gain.</p>
-        <div class="fus"><div class="src"><div>Sentinel-2 · 13 bandes</div><div>Sentinel-1 · VV, VH</div><div>MNT · pente, TWI</div></div><div class="mid"><b>→</b>empilement</div><div class="out"><div>Classification</div><div>Carte fusionnée</div></div></div></div>
-      <div class="card rv d1"><h3>Fusion au niveau de la décision</h3><p class="mut" style="font-size:15px">Classer chaque source séparément, puis combiner les cartes par vote ou par la théorie de Dempster-Shafer.</p>
-        <div class="fus"><div class="src"><div>Carte optique</div><div>Carte radar</div><div>Carte relief</div></div><div class="mid"><b>→</b>vote ou D-S</div><div class="out"><div>Décision finale</div><div>Carte de conflit</div></div></div></div>
-    </div>
-    <ul class="chk rv" style="margin-top:22px">
-      <li>Fusion au niveau du pixel : optique, radar, relief</li>
-      <li>Sensibilité des résultats de la partie 2</li>
-      <li>Fusion au niveau de la décision</li>
-      <li>Évaluation du pansharpening Sentinel-2</li>
-      <li>Comparaison avec chaque source seule</li>
-    </ul>
-  </div>
-</section>
-
-<!-- SITES -->
-<section id="sites" class="alt">
-  <div class="wrap">
-    <div class="eyebrow rv">Sites à fossés</div>
-    <h2 class="rv">Abandonnés, réutilisés ou urbanisés</h2>
-    <p class="lead rv d1">Les sites seront classés en trois catégories d'après leur état actuel. Les critères ci-dessous sont ceux que nous prévoyons de tester sur les images Pléiades.</p>
-    <div class="grid3">
-      <div class="card typo rv" style="--c:var(--g2)"><div class="k">Abandonné</div><h3>Le site n'est plus utilisé</h3><ul><li>fossés lisibles, parfois comblés</li><li>végétation spontanée</li><li>pas de bâti ni de parcelles proches</li></ul></div>
-      <div class="card typo rv d1" style="--c:var(--rice)"><div class="k">Réutilisé</div><h3>Le site sert à autre chose</h3><ul><li>cultures dans ou près des fossés</li><li>bâti léger ou tombes récentes</li><li>fossés partiellement conservés</li></ul></div>
-      <div class="card typo rv d2" style="--c:var(--terra)"><div class="k">Urbanisé</div><h3>Le bâti a gagné le site</h3><ul><li>habitat dense sur ou autour du site</li><li>fossés visibles en partie seulement</li><li>réseau de pistes et de parcelles</li></ul></div>
-    </div>
-    <h3 class="sub-h rv">Pourquoi des sites disparaissent-ils ?</h3>
-    <div class="grid2">
-      <div class="card rv"><h3>Hypothèses à tester</h3><ul class="ul"><li>L'érosion comble les fossés sur les versants à forte pente.</li><li>L'extension des rizières et des cultures grignote les remparts.</li><li>L'urbanisation recouvre les sites proches des villages.</li><li>La disparition du bois, utilisé comme matériau et énergie, fragilise les sols.</li></ul></div>
-      <div class="card rv d1"><h3>Comment on les teste</h3><ul class="ul"><li>Pente et position dans le bassin versant, calculées avec le MNT.</li><li>Distance aux cours d'eau et aux rizières classées.</li><li>Comparaison avec des points tirés au hasard.</li><li>Si possible, deux dates sur 10 à 15 ans pour voir l'évolution.</li></ul></div>
-    </div>
-    <p class="note rv">Aucun résultat sur les sites n'est publié pour le moment : la couche de référence est en cours de dessin.</p>
-  </div>
-</section>
-
-<!-- PROJET -->
-<section id="projet">
-  <div class="wrap">
-    <div class="eyebrow rv">Projet</div>
-    <h2 class="rv">Données, limites et organisation</h2>
-
-    <h3 class="sub-h rv">Données</h3>
-    <div class="tblw rv">
-    <table class="tbl">
-      <thead><tr><th>Source</th><th>Détail</th><th>Usage</th></tr></thead>
-      <tbody>
-        <tr><td>Sentinel-2 L2A</td><td>Tuile T38KQE · <b>30 juin 2025</b> (saison sèche) et <b>27 mars 2026</b> (fin des pluies) · 10 m, 20 m, 60 m</td><td><span class="tag">indices</span><span class="tag">composites</span><span class="tag">classification</span></td></tr>
-        <tr><td>Sentinel-1 GRD</td><td>IW · <b>3 décembre 2026</b> · polarisations VV et VH · non calibré</td><td><span class="tag">fusion</span><span class="tag">humidité</span></td></tr>
-        <tr><td>Copernicus GLO-30</td><td>Modèle numérique de <b>surface</b> issu de TanDEM-X (2011-2015) · 30 m, rééchantillonné à 10 m · altitudes EGM2008 · précision verticale &lt; 4 m (90 %)</td><td><span class="tag">relief</span><span class="tag">hydrologie</span></td></tr>
-        <tr><td>Pléiades 1A</td><td>25 avril 2025 · panchromatique 50 cm, multispectral 2 m</td><td><span class="tag">photo-interprétation</span><span class="tag">fossés</span></td></tr>
-      </tbody>
-    </table>
-    </div>
-
-    <h3 class="sub-h rv">Ce que ces résultats ne disent pas</h3>
-    <div class="lim">
-      <div class="rv"><h3>Le MNT est grossier</h3><p>À 30 m rééchantillonné, il décrit le relief général, pas les fossés eux-mêmes, qui se détectent sur le Pléiades.</p></div>
-      <div class="rv d1"><h3>Le radar n'a qu'une date</h3><p>Une seule scène Sentinel-1, non calibrée : elle teste la fusion, elle ne mesure pas l'humidité.</p></div>
-      <div class="rv d2"><h3>Pansharpening non évalué</h3><p>La méthode sur les bandes à 20 m est simple. Sa fidélité sera testée en partie 3.</p></div>
-      <div class="rv"><h3>Peu d'eau libre à 10 m</h3><p>En mars 2026, le MNDWI positif ne couvre qu'environ 1,5 ha. Les petits plans d'eau demandent plus de résolution.</p></div>
-      <div class="rv d1"><h3>Un seul annotateur</h3><p>La couche de référence est dessinée par une seule personne : l'accord entre annotateurs ne se mesure pas.</p></div>
-      <div class="rv d2"><h3>Deux dates optiques</h3><p>Une image d'avril-mai ajouterait la phase de plus grande extension du riz et de l'eau.</p></div>
-    </div>
-
-    <h3 class="sub-h rv">Organisation et nommage</h3>
-    <p class="lead rv" style="font-size:16px">Chaque bande, indice et composite suit la règle <code>capteur_date_bande_résolution_nom</code>, en GeoTIFF et en TerrSet.</p>
-<pre class="rv"><span class="c"># arborescence du projet (les données lourdes restent hors dépôt)</span>
-MADAGA/
-├─ <span class="k">données/</span>
-│  ├─ sentinel-2/   <span class="c">2025-06-30_saison_seche · 2026-03-27_fin_pluies</span>
-│  ├─ sentinel-1/   <span class="c">VV · VH</span>
-│  ├─ pan-sharpened/ <span class="c">Sentinel-2 10 m · Pléiades 50 cm</span>
-│  └─ mnt/          <span class="c">GLO-30 à 10 m · pente</span>
-├─ <span class="k">traitement/</span>
-│  ├─ composites_couleur/  <span class="c">cc_S2_20260327_B04B03B02_10m_couleurs_naturelles</span>
-│  └─ indices/             <span class="c">ndvi_S2_20260327_10m · mndwi_… · ndwi_…</span>
-├─ <span class="k">test_projet_malaza/</span>
-│  ├─ 02_partie1_teledetection · 03_partie2_analyse · 04_partie3_fusion
-│  └─ gis/  <span class="c">hydrologie · sites</span>
-└─ <span class="t">Projet SIG MADA/</span>  <span class="c">projet QGIS et zone d'étude</span></pre>
-  </div>
-</section>
-
-<footer>
-  <div class="wrap">
-    <div>
-      <p><b style="font-size:20px">Malaza.</b></p>
-      <p>Travail réalisé par Ounass et Amance. Projet de Master 1 Géomatique et Modélisation Spatiale, Aix-Marseille Université. Cours de télédétection et sites à fossés de M. Gadal.</p>
-      <p>Outils : QGIS, TerrSet, GRASS, GDAL.</p>
-    </div>
-    <div>
-      <p>Contient des données Copernicus Sentinel modifiées, 2025-2026.</p>
-      <p>Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.</p>
-    </div>
-  </div>
-</footer>
-
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
-(function(){
-  const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
-  const fr=(v,d=0)=>v.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
-  const prg=$('#prg'),up=$('#up'); const sc=()=>{const h=document.documentElement.scrollHeight-innerHeight; prg.style.width=(scrollY/h*100)+'%'; up.classList.toggle('on',scrollY>900)}; sc(); addEventListener('scroll',sc,{passive:true});
-  /* nav spy */
-  const links=$$('nav ul a'); const secs=links.map(a=>$(a.getAttribute('href')));
-  const spy=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.toggle('on',l.getAttribute('href')==='#'+e.target.id))}}),{rootMargin:'-40% 0px -55% 0px'});
-  secs.forEach(s=>s&&spy.observe(s));
-  /* reveal, counters, bars */
-  function count(el){const n=+el.dataset.n,d=+(el.dataset.d||0); const t0=performance.now();
-    (function tick(t){const p=Math.min(1,(t-t0)/1400),v=n*(1-Math.pow(1-p,3)); el.firstChild.textContent=fr(v,d); if(p<1)requestAnimationFrame(tick)})(t0)}
-  const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return; const el=e.target; el.classList.add('in');
-    $$('[data-n]',el).forEach(count); $$('[data-w]',el).forEach(b=>b.style.width=b.dataset.w+'%');
-    if(el.id==='pipe') $('#pfill').style.width='47%'; io.unobserve(el)}),{threshold:.15});
-  $$('.rv,#pipe').forEach(el=>io.observe(el));
-  /* explorer */
-  const L=[
-   {t:'Couleurs naturelles',s:'Sentinel-2 · 27 mars 2026',i:'s2_2026_naturelle',c:'Sentinel-2 en couleurs naturelles (B04, B03, B02), 10 m. Le rouge des sols latéritiques, le vert des vallées irriguées et la tache claire du bâti se détachent.',g:null},
-   {t:'Fausses couleurs',s:'Proche infrarouge · 27 mars 2026',i:'s2_2026_fausses_couleurs',c:'Composition B08, B04, B03 : la végétation vigoureuse apparaît en rouge vif. Les rizières en eau ou en croissance ressortent.',g:null},
-   {t:'Végétation, fin des pluies',s:'NDVI · 27 mars 2026',i:'ndvi_2026',c:'Indice de végétation à la fin des pluies : les fonds de vallée forment des rubans très verts, dessinés par l\'irrigation.',g:['#3b2a1a','#d9c27a','#5fae4b','#0b4a2a','−0,1','0,85']},
-   {t:'Végétation, saison sèche',s:'NDVI · 30 juin 2025',i:'ndvi_2025',c:'Même indice en saison sèche : les versants se dessèchent, seuls les fonds de vallée restent verts.',g:['#3b2a1a','#d9c27a','#5fae4b','#0b4a2a','−0,1','0,85']},
-   {t:'Écart de végétation',s:'NDVI 2026 − NDVI 2025',i:'ndvi_diff',c:'Différence entre les deux dates. En vert foncé, ce qui verdit le plus entre saison sèche et fin des pluies : une piste pour repérer les rizières.',g:['#a50026','#fee08b','#a6d96a','#006837','−0,4','+0,6']},
-   {t:'Eau de surface',s:'MNDWI · 27 mars 2026',i:'mndwi_2026',c:'Indice d\'eau calculé avec la bande SWIR pansharpen à 10 m. En bleu, les pixels les plus humides. Peu de plans d\'eau libres à cette échelle.',g:['#3a2f24','#cfc9b0','#1769aa','#08306b','−0,8','0,4']},
-   {t:'Relief ombré',s:'Copernicus GLO-30 · 30 m',i:'relief_ombre',c:'Altitude de 1 247 m (vert) à 1 419 m (blanc) avec ombrage. La crête centrale sépare les bassins.',g:['#2f5d3a','#d4c98a','#8c5a3a','#e9e4dc','1 246 m','1 419 m']},
-   {t:'Humidité du terrain',s:'Indice topographique (TWI)',i:'twi',c:'Là où l\'eau s\'accumule d\'après le relief : fonds de vallée et têtes de vallon en bleu foncé.',g:['#f4efe6','#6fb2d2','#2a6fb0','#12296b','sec','humide']}
-  ];
-  const tabs=$('.tabs'), stage=$('#stage'), pin=$('#pin');
-  L.forEach((l,n)=>{
-    const b=document.createElement('button'); b.className='tab'; b.setAttribute('role','tab'); b.innerHTML='<strong>'+l.t+'</strong><small>'+l.s+'</small>'; b.onclick=()=>sel(n); tabs.append(b);
-    const im=new Image(); im.src='assets/'+l.i+'.jpg'; im.alt=l.t+' — '+l.s; if(n)im.loading='lazy'; stage.insertBefore(im,pin);
-  });
-  const imgs=$$('img',stage), tbs=$$('.tab',tabs);
-  function sel(n){imgs.forEach((im,i)=>im.classList.toggle('on',i===n)); tbs.forEach((b,i)=>b.setAttribute('aria-selected',i===n)); $('#capt').textContent=L[n].c;
-    const g=L[n].g; $('#leg').innerHTML=g?'<span>'+g[4]+'</span><i style="background:linear-gradient(90deg,'+g.slice(0,4).join(',')+')"></i><span>'+g[5]+'</span>':'';}
-  sel(0);
-  tabs.addEventListener('keydown',e=>{const i=tbs.indexOf(document.activeElement); if(i<0)return; const k=e.key; if(k==='ArrowDown'||k==='ArrowRight'){e.preventDefault();const t=tbs[i+1]||tbs[0];t.focus();t.click()} if(k==='ArrowUp'||k==='ArrowLeft'){e.preventDefault();const t=tbs[i-1]||tbs[tbs.length-1];t.focus();t.click()}});
-  $('#pintog').onchange=e=>pin.style.opacity=e.target.checked?1:0;
-
-  /* NDVI lab */
-  (function(){
-    const cv=$('#lab'),ctx=cv.getContext('2d'),W=563,H=454; let year='2026',data={},base={};
-    const load=src=>new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=src});
-    async function get(y){
-      if(data[y])return;
-      const [d,b]=await Promise.all([load('assets/ndvi_'+y+'_data.png'),load('assets/s2_'+(y==='2026'?'2026':'2025')+'_naturelle.jpg')]);
-      const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(d,0,0,W,H);
-      data[y]=x.getImageData(0,0,W,H).data; base[y]=b;
-    }
-    const hist=$('#hist'); for(let i=0;i<60;i++)hist.append(document.createElement('i'));
-    function draw(){
-      const t=+$('#thr').value; $('#thrv').textContent=fr(t,2);
-      const v=Math.round((t+0.2)/1.2*255), d=data[year]; if(!d)return;
-      ctx.drawImage(base[year],0,0,W,H);
-      const im=ctx.getImageData(0,0,W,H), p=im.data; let n=0;
-      for(let i=0;i<d.length;i+=4){ if(d[i]>=v){ n++; p[i]=Math.round(p[i]*.35+255*.65*.83); p[i+1]=Math.round(p[i+1]*.35+255*.65*.89); p[i+2]=Math.round(p[i+2]*.35+255*.65*.30);} else {p[i]=p[i]*.72;p[i+1]=p[i+1]*.72;p[i+2]=p[i+2]*.72} }
-      ctx.putImageData(im,0,0);
-      const tot=W*H; $('#pct').textContent=fr(n/tot*100,0); $('#ha').textContent=fr(n*0.01,0); $('#km').textContent=fr(n*0.0001,1);
-      const bins=new Array(60).fill(0); for(let i=0;i<d.length;i+=4)bins[Math.min(59,Math.floor(d[i]/256*60))]++;
-      const mx=Math.max(...bins), cut=Math.floor(v/256*60);
-      [...hist.children].forEach((e,i)=>{e.style.height=Math.max(1,bins[i]/mx*100)+'%';e.classList.toggle('on',i>=cut)});
-    }
-    async function setY(y){year=y; $('#d26').setAttribute('aria-pressed',y==='2026'); $('#d25').setAttribute('aria-pressed',y==='2025');
-      try{await get(y); draw(); $('#labnote').hidden=true}catch(e){$('#labnote').hidden=false}}
-    $('#d26').onclick=()=>setY('2026'); $('#d25').onclick=()=>setY('2025'); $('#thr').oninput=()=>{try{draw()}catch(e){$('#labnote').hidden=false}};
-    let started=false; new IntersectionObserver((es,o)=>{if(es[0].isIntersecting&&!started){started=true;o.disconnect();setY('2026')}},{rootMargin:'200px'}).observe(cv);
-  })();
-
-  /* compare */
-  const cmp=$('#cmp'),A=$('#cmpA'),B=$('#cmpB'),H=$('#hdl'); let pos=50;
-  const modes={ndvi:['assets/ndvi_2025.jpg','assets/ndvi_2026.jpg'],nat:['assets/s2_2025_naturelle.jpg','assets/s2_2026_naturelle.jpg']};
-  function mode(m){A.src=modes[m][0];B.src=modes[m][1];$('#m-ndvi').setAttribute('aria-pressed',m==='ndvi');$('#m-nat').setAttribute('aria-pressed',m==='nat')}
-  $('#m-ndvi').onclick=()=>mode('ndvi'); $('#m-nat').onclick=()=>mode('nat'); mode('ndvi');
-  function set(p){pos=Math.max(0,Math.min(100,p));A.style.clipPath='inset(0 '+(100-pos)+'% 0 0)';H.style.left=pos+'%';cmp.setAttribute('aria-valuenow',Math.round(pos))}
-  const mv=e=>{const r=cmp.getBoundingClientRect();set((e.clientX-r.left)/r.width*100)};
-  cmp.addEventListener('pointerdown',e=>{cmp.setPointerCapture(e.pointerId);mv(e);cmp.onpointermove=mv});
-  cmp.addEventListener('pointerup',()=>cmp.onpointermove=null);
-  cmp.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')set(pos-4);if(e.key==='ArrowRight')set(pos+4)});
-  const demo=new IntersectionObserver(es=>{if(es[0].isIntersecting){demo.disconnect();let t=0;const go=()=>{t+=.025;set(50+34*Math.sin(t*3));if(t<2.1)requestAnimationFrame(go);else set(50)};if(!matchMedia('(prefers-reduced-motion:reduce)').matches)go()}},{threshold:.6});
-  demo.observe(cmp);
-
-  /* capacité d'accueil */
-  (function(){
-    const g=id=>$(id), f=()=>{const ha=+g('#c-ha').value,y=+g('#c-y').value,c=+g('#c-c').value,k=+g('#c-k').value;
-      g('#o-ha').textContent=fr(ha)+' ha'; g('#o-y').textContent=fr(y,1)+' t/ha'; g('#o-c').textContent=c; g('#o-k').textContent=k+' kg/hab/an';
-      g('#c-res').textContent=fr(Math.round(ha*y*1000*c*0.65/k))};
-    ['#c-ha','#c-y','#c-c','#c-k'].forEach(s=>g(s).addEventListener('input',f)); f();
-  })();
-})();
+const COL={"occupied (built-up / bare soil)":"#d95f02","cultivated (rice / crops)":"#1b9e77","irrigation / water":"#1f78b4","abandoned / fallow":"#7570b3"};
+const map=L.map('map',{zoomControl:true,maxZoom:19}).setView([-18.766,47.352],13);
+const osm=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'});
+const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Esri World Imagery'}).addTo(map);
+L.control.scale({imperial:false}).addTo(map);
+let sitesL=L.featureGroup(),M1=null,layers={},area,bounds,pts={};
+const ov={};
+fetch('assets/overlays/overlays.json').then(r=>r.json()).then(o=>{
+ const b=o.bounds_SWNE.hillshade,bb=[[b[0],b[1]],[b[2],b[3]]];
+ ['hillshade','elevation','probable_rice'].forEach(n=>{ov[n]=L.imageOverlay('assets/overlays/'+n+'.png',bb,{opacity:.7});});
+ ov.hillshade.addTo(map);
+ const bl={"Satellite (Esri)":sat,"OpenStreetMap":osm};
+ const lo={"Hillshade":ov.hillshade,"Elevation":ov.elevation,"Probable rice":ov.probable_rice};
+ layers.ctrl=L.control.layers(bl,lo,{collapsed:false}).addTo(map);
+ document.getElementById('op').oninput=e=>Object.values(ov).forEach(l=>l.setOpacity(e.target.value/100));
+});
+Promise.all([fetch('assets/data/study_area.geojson').then(r=>r.json()),fetch('assets/data/streams.geojson').then(r=>r.json()),fetch('assets/data/sites.geojson').then(r=>r.json())]).then(([a,s,g])=>{
+ area=L.geoJSON(a,{style:{color:'#ffd400',weight:2.5,fill:false,dashArray:'8 5'}}).addTo(map);bounds=area.getBounds();map.fitBounds(bounds);
+ const st=L.geoJSON(s,{style:f=>({color:'#2b83ba',weight:f.properties.order>=3?2.2:1.1,opacity:.9})}).addTo(map);
+ const sel=document.getElementById('sel'),ps=document.getElementById('psite'),tb=document.querySelector('#tbl tbody');
+ g.features.forEach(f=>{
+  const p=f.properties,id=p.site_id,c=[f.geometry.coordinates[1],f.geometry.coordinates[0]],m1=p.is_malaza1===1;
+  const ring=p.disc.map(q=>[q[1],q[0]]);
+  const disc=L.polygon(ring,{color:m1?'#d7191c':COL[p.typology],weight:m1?4:2.5,fillColor:m1?'#d7191c':COL[p.typology],fillOpacity:m1?.45:.35,dashArray:m1?'6 4':null});
+  const lab=m1?(L.marker(c,{icon:L.divIcon({className:'',html:'<div class="pulse" style="position:absolute"></div><div class="star">★</div>',iconSize:[30,30],iconAnchor:[15,15]}),zIndexOffset:1000})):L.marker(c,{icon:L.divIcon({className:'',html:'<div class="num" style="border-color:'+COL[p.typology]+'">'+id+'</div>',iconSize:[20,20],iconAnchor:[10,10]})});
+  const h='<h4>'+(m1?'★ Malaza 1 (reference site, site '+id+')':'Site '+id)+'</h4><span class="dot" style="background:'+(m1?'#d7191c':COL[p.typology])+'"></span>'+p.typology+'<br>Elevation: <b>'+p.elevation_m+' m</b> · slope '+p.slope_deg+'°<br>Position: '+p.position+' (TPI '+p.tpi_300m+' m)<br>Aspect: '+p.aspect_class+' ('+Math.round(p.aspect_deg)+'°)<br>Stream: '+p.dist_stream_m+' m · rice: '+p.dist_rice_m+' m<br>Rice within 1 km: '+p.rice_1km_ha+' ha<br>Indicative population: ~'+p.pop_indicative_1km;
+  disc.bindPopup(h);lab.bindPopup(h);disc.on('click',()=>{});
+  sitesL.addLayer(disc);sitesL.addLayer(lab);pts[id]={c,p,disc,lab};if(m1)M1=id;
+  const o=document.createElement('option');o.value=id;o.textContent='Site '+id+(m1?' ★ Malaza 1':'');sel.appendChild(o);ps.appendChild(o.cloneNode(true));
+  const tr=document.createElement('tr');tr.className='row'+(m1?' m1':'');tr.onclick=()=>{zoomSite(id);document.getElementById('map-sec').scrollIntoView()};
+  tr.innerHTML='<td>'+(m1?'★ ':'')+id+'</td><td><span class="dot" style="background:'+(m1?'#d7191c':COL[p.typology])+'"></span>'+p.typology+'</td><td>'+p.elevation_m+'</td><td>'+p.slope_deg+'</td><td>'+p.tpi_300m+'</td><td>'+p.aspect_class+'</td><td>'+p.dist_stream_m+'</td><td>'+p.dist_rice_m+'</td><td>'+p.rice_1km_ha+'</td><td>'+p.pop_indicative_1km+'</td>';tb.appendChild(tr);
+ });
+ sitesL.addTo(map);
+ layers.ctrl&&layers.ctrl.addOverlay(st,'Streams');layers.ctrl&&layers.ctrl.addOverlay(sitesL,'Ditch sites');
+ ps.value=M1;ps.onchange=calc;calc();
+ const lg=L.control({position:'bottomright'});lg.onAdd=()=>{const d=L.DomUtil.create('div','legend');d.innerHTML='<b>Ditch sites</b><br><span class="dot" style="background:#d7191c"></span>★ Malaza 1<br>'+Object.entries(COL).map(([k,v])=>'<span class="dot" style="background:'+v+'"></span>'+k).join('<br>')+'<br><span style="color:#2b83ba">━</span> streams<br><span style="color:#d4b000">┅</span> study area';return d};lg.addTo(map);
+});
+function zoomArea(){map.flyToBounds(bounds,{duration:1})}
+function zoomSite(id){const o=pts[id];map.flyTo(o.c,17,{duration:1.2});setTimeout(()=>o.lab.openPopup(),1300)}
+function calc(){const p=pts[document.getElementById('psite').value].p,y=+document.getElementById('py').value,c=+document.getElementById('pc').value;
+ document.getElementById('pyv').textContent=y;document.getElementById('pcv').textContent=c;
+ document.getElementById('pout').textContent=Math.round(p.rice_1km_ha*y*1000*0.65/c).toLocaleString('en')}
+['py','pc'].forEach(i=>document.getElementById(i).oninput=calc);
+document.querySelectorAll('.cmp').forEach(el=>{
+ el.innerHTML='<img src="'+el.dataset.b+'"><div class="top"><img src="'+el.dataset.a+'"></div><div class="bar"></div><span class="tag" style="left:10px">'+el.dataset.la+'</span><span class="tag" style="right:10px">'+el.dataset.lb+'</span>';
+ const top=el.querySelector('.top'),bar=el.querySelector('.bar'),ti=top.querySelector('img');
+ const fit=()=>{ti.style.width=el.clientWidth+'px'};fit();addEventListener('resize',fit);ti.onload=fit;
+ const mv=x=>{const r=el.getBoundingClientRect();let p=Math.max(0,Math.min(1,(x-r.left)/r.width))*100;top.style.width=p+'%';bar.style.left=p+'%'};
+ el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);mv(e.clientX);el.onpointermove=ev=>mv(ev.clientX)};el.onpointerup=()=>el.onpointermove=null;
+});
 </script>
-</body>
-</html>
+</body></html>
