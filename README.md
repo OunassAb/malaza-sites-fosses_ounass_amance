@@ -1,33 +1,31 @@
-# Malaza — sites à fossés, eau et territoire
+# Ditch sites of Antananarivo, Madagascar – remote sensing & GIS
 
-Travail réalisé par Ounass et Amance.
+**Done by:** OUNASS Abdelaziz · DAGBA Honorin Amance Widékon
+**Course:** Master 1 GMS, Aix-Marseille Université – Prof. Sébastien Gadal
+**Live site (interactive map, methodology, results):** https://ounassab.github.io/malaza-sites-fosses_ounass_amance/
 
-Projet de Master 1 Géomatique et Modélisation Spatiale (Aix-Marseille Université) : détecter les sites à fossés de Malaza (Hautes Terres, Madagascar) et étudier les liens entre eau, riz, relief et peuplement.
+## Summary
+Analysis of **18 ancient ditch sites** ("sites à fossés") in the Antananarivo region around the reference site **Malaza 1** (47.35237° E, 18.76820° S, UTM 38S), a 25.6 km² window of the Central Highlands of Madagascar. Hypothesis of the course: *water control → rice agriculture → population*.
 
-**Hypothèse :** qui contrôle l'eau contrôle l'agriculture, donc la population qui peut vivre là.
+Main findings (n = 18): 15 sites on crests/summits, median elevation 1,287 m, median distance to the nearest stream 231 m, to probable rice 139 m; sites are significantly higher, flatter and more dominant (TPI) than 2,000 random points; no significant preferred aspect (Rayleigh p = 0.115); Malaza 1 is a high crest site (1,353 m, TPI +30.7 m). See the website for details and limits.
 
-**Page du projet :** `docs/index.html` (GitHub Pages). Elle contient une exploration de 8 couches, un laboratoire NDVI interactif, un curseur saison sèche / fin des pluies, un registre de décisions et un simulateur de capacité d'accueil (valeurs d'exemple).
+## Repository structure
+```
+README.md
+docs/                       GitHub Pages site (index.html + assets/{images,data,overlays})
+inputs/                     site_centres_validated.gpkg (18 digitised centres)
+scripts/malaza_pipeline.py  full analysis (QGIS Python console)
+outputs/tables|figures|rasters|vectors|terrset_export
+qgis/malaza_ditch_sites.qgz QGIS project
+```
+Raw data (DEM, Sentinel-2 indices, hydrology) stay in the shared course data folders and are referenced by path in the script; they are not duplicated here.
 
-## Les trois parties
-| Partie | Question | État |
-|---|---|---|
-| 1. Détection | Où sont les fossés et les surfaces en eau ? | indices, pansharpening, ACP faits ; classification et validation en cours |
-| 2. Analyse | Comment relief, eau, riz et sites s'articulent-ils ? | MNT et hydrologie faits ; croisements à venir |
-| 3. Fusion | Que gagne-t-on à croiser les sources ? | à venir |
+## Reproduce
+Open the QGIS 3.44 Python console and run:
+```python
+exec(open(r"<project>\scripts\malaza_pipeline.py", encoding="utf-8").read())
+```
+Tools: QGIS (GDAL, OpenCV, NumPy, SciPy, Matplotlib), TerrSet (upstream processing), JASP (Spearman correlations).
 
-## Données
-- Sentinel-2 L2A (T38KQE) : 30 juin 2025 et 27 mars 2026
-- Sentinel-1 GRD (VV, VH) : 3 décembre 2026, non calibré
-- Copernicus GLO-30 (modèle numérique de surface, 30 m)
-- Pléiades 1A : photo-interprétation des fossés
-
-Les données lourdes ne sont pas versionnées.
-
-## Nommage
-`capteur_date_bande_résolution_nom[_pansharp]`, par exemple `S2_20260327_B04_10m_rouge`, en GeoTIFF et en TerrSet.
-
-## Publier la page
-Dans *Settings → Pages*, choisir la branche `main` et le dossier `/docs`.
-
-## Crédits
-Contient des données Copernicus Sentinel modifiées, 2025-2026. Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+## Data policy
+Pléiades imagery is restricted (course use only) and is **not** included; no Pléiades-derived raster or value is published. Open data used: Copernicus GLO-30 DEM and Sentinel-2.
